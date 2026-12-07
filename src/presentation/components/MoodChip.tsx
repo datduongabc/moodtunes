@@ -6,9 +6,9 @@ import { color, radius, space, tint, TOUCH } from '../theme/tokens';
 import { Txt } from './Txt';
 
 /** A mood is always shown with its icon and label, never by colour alone (NFR-ACC-01). */
-export function MoodIcon({ mood, size = 20 }: { mood: Mood; size?: number }) {
+export function MoodIcon({ mood, size = 20, color: tone }: { mood: Mood; size?: number; color?: string }) {
   const m = moodInfo(mood);
-  return <MaterialCommunityIcons name={m.icon as never} size={size} color={m.color} />;
+  return <MaterialCommunityIcons name={m.icon as never} size={size} color={tone ?? m.color} />;
 }
 
 export function MoodChip({
