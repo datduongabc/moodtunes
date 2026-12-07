@@ -107,8 +107,8 @@ export function MoodCard({
       </Txt>
       <MaterialCommunityIcons
         name={m.icon as never}
-        size={compact ? 32 : 44}
-        color="rgba(0,0,0,0.28)"
+        size={compact ? 44 : 64}
+        color="rgba(0,0,0,0.3)"
         style={styles.cardIcon}
       />
       {pending ? (
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   cardPending: { position: 'absolute', left: space.grid, bottom: space.tight },
   cardSelected: { borderColor: color.onSurface },
   cardLabel: { color: '#000000' },
-  cardIcon: { position: 'absolute', right: space.tight, bottom: space.tight },
+  cardIcon: { position: 'absolute', right: -space.text, bottom: -space.tight },
   cardCheck: {
     position: 'absolute',
     top: space.tight,

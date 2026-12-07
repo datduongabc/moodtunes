@@ -4,7 +4,14 @@ import type { Mood } from '@/domain/types';
 import { color } from '../theme/tokens';
 import { Txt } from './Txt';
 
-const TICKS = 90; // 4 degrees each
+const TICKS = 120; // 3 degrees each
+
+/** Colour between two #RRGGBB tones, t from 0 to 1. */
+const mix = (a: string, b: string, t: number) => {
+  const ch = (h: string, k: number) => parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16);
+  const c = [0, 1, 2].map((k) => Math.round(ch(a, k) + (ch(b, k) - ch(a, k)) * t));
+  return `rgb(${c.join(',')})`;
+};
 
 /**
  * Ring of the week's moods (approved design, Home "Your week"): each mood takes a share of the
@@ -13,8 +20,8 @@ const TICKS = 90; // 4 degrees each
  */
 export function WeekRing({
   shares,
-  size = 200,
-  thickness = 28,
+  size = 220,
+  thickness = 34,
   title,
   subtitle,
 }: {
@@ -24,14 +31,20 @@ export function WeekRing({
   title: string;
   subtitle?: string;
 }) {
-  // colour of every tick; a thin gap marks the start of each mood
+  // colour of every tick: each mood is a gradient arc from its accent to its base tone, and a
+  // gap of two ticks separates the moods
   const ticks: (string | null)[] = [];
   let acc = 0;
   for (const s of shares) {
     const from = Math.round(acc * TICKS);
     acc += s.share;
     const to = Math.round(acc * TICKS);
-    for (let i = from; i < to; i++) ticks.push(i === from && shares.length > 1 ? null : moodInfo(s.mood).color);
+    const m = moodInfo(s.mood);
+    const gap = shares.length > 1 ? 2 : 0;
+    for (let i = from; i < to; i++) {
+      const t = to - from > 1 ? (i - from) / (to - from - 1) : 0;
+      ticks.push(i - from < gap ? null : mix(m.color, m.base, t));
+    }
   }
   while (ticks.length < TICKS) ticks.push(shares.length === 0 ? color.containerHigh : null);
 
