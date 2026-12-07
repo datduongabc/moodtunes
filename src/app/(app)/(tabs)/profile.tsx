@@ -10,7 +10,8 @@ import {
   useUpdateProfileMutation,
 } from '@/data/remote/api';
 import { DiaryPanel } from '@/presentation/components/DiaryPanel';
-import { MoodStatsPanel } from '@/presentation/components/MoodStatsPanel';
+import { ProfileOverview } from '@/presentation/components/ProfileOverview';
+import { MOOD_CODES } from '@/domain/types';
 import { Screen } from '@/presentation/components/Screen';
 import { Txt } from '@/presentation/components/Txt';
 import { color, MINI_PLAYER_SPACE, radius, space, tint } from '@/presentation/theme/tokens';
@@ -28,23 +29,27 @@ const initials = (name: string) =>
     .map((p) => p[0]!.toUpperCase())
     .join('') || '?';
 
-type Section = 'diary' | 'stats' | 'account';
-const isSection = (v: unknown): v is Section => v === 'diary' || v === 'stats' || v === 'account';
+type Section = 'overview' | 'diary' | 'account';
+const isSection = (v: unknown): v is Section => v === 'overview' || v === 'diary' || v === 'account';
 
 /**
- * SCR-16 Profile: the listener's own information on one tab (CHANGELOG-spec entry 10): the music
- * diary (FR-07), mood statistics with sharing (FR-14, FR-26) and the account (FR-01).
+ * SCR-16 Profile: the listener's own information on one tab (CHANGELOG-spec entry 10): an
+ * overview (week in moods, mood statistics FR-14, today's focus, sharing FR-26, recent songs), the
+ * music diary (FR-07) and the account (FR-01).
  */
 export default function Profile() {
-  const params = useLocalSearchParams<{ section?: string }>();
-  const [section, setSection] = useState<Section>(isSection(params.section) ? params.section : 'diary');
+  const params = useLocalSearchParams<{ section?: string; mood?: string }>();
+  const [section, setSection] = useState<Section>(isSection(params.section) ? params.section : 'overview');
   // "Your week" on Home opens Profile at the diary: follow a new route parameter (state adjusted in render)
-  const [lastParam, setLastParam] = useState(params.section);
-  if (params.section !== lastParam) {
-    setLastParam(params.section);
-    if (isSection(params.section)) setSection(params.section);
-  }
   const diary = useDiary();
+  const paramKey = `${params.section ?? ''}:${params.mood ?? ''}`;
+  const [lastParam, setLastParam] = useState(paramKey);
+  if (paramKey !== lastParam) {
+    setLastParam(paramKey);
+    if (isSection(params.section)) setSection(params.section);
+    const mood = MOOD_CODES.find((m) => m === params.mood);
+    diary.setFilter(mood ?? null); // "Tap a mood" on Home opens the diary for that mood
+  }
   const dispatch = useAppDispatch();
   const uid = useAppSelector((s) => s.session.userId)!;
   const email = useAppSelector((s) => s.session.email);
@@ -113,17 +118,15 @@ export default function Profile() {
           value={section}
           onValueChange={(v) => setSection(v as Section)}
           buttons={[
+            { value: 'overview', label: 'Overview', icon: 'chart-donut' },
             { value: 'diary', label: 'Diary', icon: 'book-outline' },
-            { value: 'stats', label: 'Moods', icon: 'chart-donut' },
             { value: 'account', label: 'Account', icon: 'account-outline' },
           ]}
         />
       </View>
 
       {section === 'diary' ? <DiaryPanel vm={diary} /> : null}
-      {section === 'stats' ? (
-        <MoodStatsPanel onShareError={() => dispatch(uiActions.snack("Couldn't open the share sheet. Try again"))} />
-      ) : null}
+      {section === 'overview' ? <ProfileOverview /> : null}
       {section === 'account' ? (
         <ScrollView contentContainerStyle={{ paddingBottom: MINI_PLAYER_SPACE }}>
           <List.Section>
