@@ -8,6 +8,10 @@ export const hhmm = (iso: string | number | null): string => {
 };
 
 /** Next chart recomputation, every 15 minutes on the server clock (AC-09.2.2). */
+/** Greeting by local hour, shared by the check-in and Home. */
+export const greetingFor = (hour: number): string =>
+  hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
 export const nextQuarterHour = (now: number): number => {
   const q = 15 * 60_000;
   return Math.floor(now / q) * q + q;

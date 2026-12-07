@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { greetingFor } from '@/core/time';
 import { moodInfo } from '@/domain/moods';
 import { demoteRecentlyPlayed } from '@/domain/recommendations';
 import type { ListeningContext, Mood } from '@/domain/types';
@@ -8,8 +9,6 @@ import { useAppDispatch, useAppSelector } from '@/store';
 import { moodActions } from '@/store/moodSlice';
 import { playSongs } from '@/store/services';
 import { uiActions } from '@/store/uiSlice';
-
-const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
 
 /** View model for SCR-04 (UC-02, SD-01). */
 export function useCheckIn() {
@@ -48,7 +47,7 @@ export function useCheckIn() {
   };
 
   return {
-    greeting: `${greeting(new Date().getHours())}${profile ? `, ${profile.displayName}` : ''}`,
+    greeting: `${greetingFor(new Date().getHours())}${profile ? `, ${profile.displayName}` : ''}`,
     mood,
     setMood,
     context,
