@@ -22,7 +22,6 @@ export default function AppLayout() {
       <Stack.Screen name="now-playing" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="queue" />
       <Stack.Screen name="library" />
-      <Stack.Screen name="battery" />
       <Stack.Screen name="stats" />
       <Stack.Screen
         name="tag-sheet"

@@ -3,7 +3,6 @@ import { AppState, Share, Vibration } from 'react-native';
 import * as Sentry from '@sentry/react-native';
 import type { AppError } from '@/core/errors';
 import { supabase } from '@/core/supabase';
-import * as battery from '@/domain/battery';
 import { shouldShowCheckIn } from '@/domain/checkin';
 import { dueTransition, newSessionId, startOfLocalDay, type PendingSession } from '@/domain/pomodoro';
 import { buildSongSharePayload } from '@/domain/share';
@@ -16,7 +15,6 @@ import { PlayerService } from '@/data/player/PlayerService';
 import { api } from '@/data/remote/api';
 import { SyncEngine } from '@/data/sync/SyncEngine';
 import { store } from './index';
-import { batteryActions } from './batterySlice';
 import { moodActions } from './moodSlice';
 import { networkActions } from './networkSlice';
 import { playerActions, type PlayerState } from './playerSlice';
@@ -50,32 +48,8 @@ export function removeFromQueue(index: number) {
   dispatch(playerActions.removedAt(index));
 }
 
-function updateBattery(isListening: boolean) {
-  const now = Date.now();
-  const s = getState().battery;
-  const next = isListening ? battery.onPlay(s, now) : battery.onPause(s, now);
-  const { state, banner } = battery.checkThresholds(next, now);
-  if (state !== s) dispatch(batteryActions.set(state));
-  if (banner) dispatch(uiActions.batteryBanner(banner));
-}
-
-/** Periodic threshold check while playing; a timer only while audio plays, never in the background. */
-let thresholdTimer: ReturnType<typeof setInterval> | null = null;
-function watchThresholds(on: boolean) {
-  if (on && !thresholdTimer) {
-    thresholdTimer = setInterval(() => {
-      const { state, banner } = battery.checkThresholds(getState().battery, Date.now());
-      if (state !== getState().battery) dispatch(batteryActions.set(state));
-      if (banner) dispatch(uiActions.batteryBanner(banner));
-    }, 30_000);
-  } else if (!on && thresholdTimer) {
-    clearInterval(thresholdTimer);
-    thresholdTimer = null;
-  }
-}
-
 // ---------- persistence (NFR-LIFE-01) ----------
-const KV = { player: 'player', mood: 'mood', battery: 'battery', pomodoro: 'pomodoro' };
+const KV = { player: 'player', mood: 'mood', pomodoro: 'pomodoro' };
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function persistSoon() {
   if (saveTimer) return;
@@ -94,17 +68,15 @@ function persistSoon() {
     await Promise.all([
       kvSet(KV.player, p),
       kvSet(KV.mood, { mood: s.mood.current, context: s.mood.context }),
-      kvSet(KV.battery, s.battery),
       kvSet(KV.pomodoro, s.pomodoro.pending),
     ]);
   }, 1000);
 }
 
 async function restoreLocal() {
-  const [p, m, b, focusQueue] = await Promise.all([
+  const [p, m, focusQueue] = await Promise.all([
     kvGet<Partial<PlayerState>>(KV.player),
     kvGet<{ mood: Mood | null; context: ListeningContext | null }>(KV.mood),
-    kvGet<battery.BatteryState>(KV.battery),
     kvGet<PendingSession[]>(KV.pomodoro),
   ]);
   if (focusQueue?.length) dispatch(pomodoroActions.pendingRestored(focusQueue));
@@ -113,7 +85,6 @@ async function restoreLocal() {
     PlayerService.setRestored(p.queue ?? [], p.index ?? 0, p.positionSec ?? 0);
   }
   if (m) dispatch(moodActions.restored(m));
-  if (b) dispatch(batteryActions.set(battery.rollOver({ ...b, playingSince: null }, Date.now())));
   const pending = await listPending();
   for (const c of pending) {
     if (c.op === 'put') {
@@ -228,12 +199,10 @@ function endSession() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
   PlayerService.reset();
-  watchThresholds(false);
   dispatch(playerActions.cleared());
   dispatch(pomodoroActions.cleared());
   dispatch(tagsActions.cleared());
   dispatch(moodActions.cleared());
-  dispatch(batteryActions.cleared());
   dispatch(api.util.resetApiState());
   clearing = clearPersonalData(); // cache, outbox and saved state; device settings stay
   return clearing;
@@ -252,15 +221,8 @@ export function startServices() {
 
   void PlayerService.init({
     onStatus: (st) => {
-      const prev = getState().player;
-      const listening = st.isPlaying && !st.isBuffering;
-      const wasListening = prev.isPlaying && !prev.isBuffering;
       dispatch(playerActions.status(st));
       checkPomodoro();
-      if (listening !== wasListening) {
-        updateBattery(listening);
-        watchThresholds(listening);
-      }
       persistSoon();
     },
     onIndex: (index) => {
@@ -296,7 +258,6 @@ export function startServices() {
       )
         dispatch(moodActions.checkInRequired());
       dispatch(moodActions.cameForeground());
-      dispatch(batteryActions.set(battery.rollOver(s.battery, now)));
       checkPomodoro(now);
       syncEngine.kick();
       void flushPomodoroSessions();

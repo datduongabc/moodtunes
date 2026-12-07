@@ -1,9 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Button, Dialog, List, Portal, TextInput } from 'react-native-paper';
-import { minutesLabel } from '@/core/time';
 import {
   useDeleteAccountMutation,
   useProfileQuery,
@@ -31,7 +29,6 @@ export default function Profile() {
   const dispatch = useAppDispatch();
   const uid = useAppSelector((s) => s.session.userId)!;
   const email = useAppSelector((s) => s.session.email);
-  const goal = useAppSelector((s) => s.battery.goalMin);
   const { data: profile } = useProfileQuery(uid);
   const stats = usePomodoroStats();
   const { data: tagCount } = useTagCountQuery(); // all time; the diary holds 90 days
@@ -95,17 +92,6 @@ export default function Profile() {
             ))}
           </View>
         </View>
-
-        <List.Section>
-          <List.Subheader>Preferences</List.Subheader>
-          <List.Item
-            title="Daily listening goal"
-            description={minutesLabel(goal)}
-            left={(p) => <List.Icon {...p} icon="timer-outline" />}
-            right={(p) => <List.Icon {...p} icon="chevron-right" />}
-            onPress={() => router.push('/battery')}
-          />
-        </List.Section>
 
         <List.Section>
           <List.Subheader>Account</List.Subheader>

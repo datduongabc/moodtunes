@@ -1,7 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 import { api } from '@/data/remote/api';
-import { batterySlice } from './batterySlice';
 import { moodSlice } from './moodSlice';
 import { networkSlice } from './networkSlice';
 import { playerSlice } from './playerSlice';
@@ -17,7 +16,6 @@ export const store = configureStore({
     mood: moodSlice.reducer,
     player: playerSlice.reducer,
     pomodoro: pomodoroSlice.reducer,
-    battery: batterySlice.reducer,
     network: networkSlice.reducer,
     tags: tagsSlice.reducer,
     ui: uiSlice.reducer,

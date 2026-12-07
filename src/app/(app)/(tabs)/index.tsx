@@ -4,8 +4,6 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Chip } from 'react-native-paper';
 import { CONTEXTS, moodInfo } from '@/domain/moods';
-import { BatteryBanner } from '@/presentation/components/BatteryBanner';
-import { BatteryCard } from '@/presentation/components/BatteryCard';
 import { InfoNote } from '@/presentation/components/InfoNote';
 import { MoodChip } from '@/presentation/components/MoodChip';
 import { Screen } from '@/presentation/components/Screen';
@@ -47,8 +45,6 @@ export default function Home() {
             Search songs or artists
           </Txt>
         </Pressable>
-        <BatteryBanner />
-        <BatteryCard />
       </View>
       {label ? (
         <View style={styles.sectionHead}>
