@@ -3,6 +3,7 @@ import { PlayerService } from '@/data/player/PlayerService';
 import { useSongTagsQuery } from '@/data/remote/api';
 import { MOOD_CODES, type Mood } from '@/domain/types';
 import { useAppSelector } from '@/store';
+import { cycleRepeat, shuffleQueue } from '@/store/services';
 
 /** View model for SCR-07 (UC-04). */
 export function useNowPlaying() {
@@ -21,6 +22,10 @@ export function useNowPlaying() {
     hasNext: p.index < p.queue.length - 1,
     hasPrevious: p.index > 0,
     myMoods: moods,
+    repeat: p.repeat,
+    canShuffle: p.queue.length > 1,
+    shuffle: () => void shuffleQueue(),
+    cycleRepeat,
     pending: (m: Mood) => !!myTags?.[m]?.pending,
     toggle: () => (p.isPlaying ? PlayerService.pause() : PlayerService.play()),
     next: () => PlayerService.next(),

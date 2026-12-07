@@ -6,6 +6,7 @@ import { supabase } from '@/core/supabase';
 import { shouldShowCheckIn } from '@/domain/checkin';
 import { dueTransition, newSessionId, startOfLocalDay, type PendingSession } from '@/domain/pomodoro';
 import { buildSongSharePayload } from '@/domain/share';
+import { nextRepeatMode, shuffleUpNext } from '@/domain/queue';
 import { makeToggleTag } from '@/domain/usecases/toggleTag';
 import type { ListeningContext, Mood, Song } from '@/domain/types';
 import { clearPersonalData } from '@/data/local/db';
@@ -41,6 +42,22 @@ export const toggleTag = makeToggleTag({
 export async function playSongs(songs: Song[], index: number, source: string) {
   dispatch(playerActions.queueSet({ queue: songs, index, source }));
   await PlayerService.playList(songs, index);
+}
+
+/** Shuffles the songs after the current one (Now Playing). */
+export async function shuffleQueue() {
+  const { queue, index } = getState().player;
+  if (queue.length < 2) return;
+  const order = shuffleUpNext(queue, index);
+  dispatch(playerActions.reordered(order));
+  await PlayerService.reorder(order);
+}
+
+/** Repeat off, then the whole queue, then the current song (Now Playing). */
+export function cycleRepeat() {
+  const mode = nextRepeatMode(getState().player.repeat);
+  PlayerService.setRepeat(mode);
+  dispatch(playerActions.repeatSet(mode));
 }
 
 export function removeFromQueue(index: number) {

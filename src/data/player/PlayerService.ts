@@ -1,4 +1,5 @@
 import { createAudioPlaylist, setAudioModeAsync, type AudioPlaylist } from 'expo-audio';
+import type { RepeatMode } from '@/domain/queue';
 import type { Song } from '@/domain/types';
 
 export type PlayerEvents = {
@@ -137,6 +138,27 @@ class PlayerServiceImpl {
     }
     this.songs.splice(index, 1);
     this.playlist?.remove(index);
+  }
+
+  /** Repeat off, the whole queue, or the current song (expo-audio playlist loop mode). */
+  setRepeat(mode: RepeatMode) {
+    if (this.playlist) this.playlist.loop = mode;
+  }
+
+  /** Replaces the queue in a new order with the current song first, keeping its position. */
+  async reorder(songs: Song[]) {
+    if (this.pendingRestore) await this.ensureRestored();
+    const p = this.playlist;
+    if (!p || songs.length === 0) return;
+    const position = p.currentTime;
+    const wasPlaying = p.playing;
+    this.songs = songs;
+    p.clear();
+    for (const s of songs) p.add({ uri: s.audioUrl, name: s.title });
+    p.skipTo(0);
+    if (position > 0) p.seekTo(position);
+    if (wasPlaying) p.play();
+    this.events?.onIndex(0);
   }
 
   reset() {

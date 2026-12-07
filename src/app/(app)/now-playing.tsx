@@ -109,6 +109,13 @@ export default function NowPlaying() {
           </View>
         </View>
         <View style={styles.controls}>
+          <IconButton
+            icon="shuffle-variant"
+            size={26}
+            onPress={vm.shuffle}
+            disabled={!vm.canShuffle}
+            accessibilityLabel="Shuffle the songs after this one"
+          />
           <IconButton icon="skip-previous" size={32} onPress={vm.previous} accessibilityLabel="Previous" />
           <Pressable
             onPress={vm.toggle}
@@ -123,8 +130,28 @@ export default function NowPlaying() {
               <MaterialCommunityIcons name={vm.isPlaying ? 'pause' : 'play'} size={40} color={color.inverse} />
             )}
           </Pressable>
-          <IconButton icon="skip-next" size={32} onPress={vm.next} disabled={!vm.hasNext} accessibilityLabel="Next" />
+          <IconButton
+            icon="skip-next"
+            size={32}
+            onPress={vm.next}
+            disabled={!vm.hasNext && vm.repeat === 'none'}
+            accessibilityLabel="Next"
+          />
+          <IconButton
+            icon={vm.repeat === 'single' ? 'repeat-once' : vm.repeat === 'all' ? 'repeat' : 'repeat-off'}
+            size={26}
+            iconColor={vm.repeat === 'none' ? color.onSurfaceVariant : REPEAT_ON}
+            onPress={vm.cycleRepeat}
+            accessibilityLabel={
+              vm.repeat === 'single' ? 'Repeat: this song' : vm.repeat === 'all' ? 'Repeat: queue' : 'Repeat: off'
+            }
+          />
         </View>
+        {vm.repeat !== 'none' ? (
+          <Txt variant="labelLarge" style={styles.repeatText} accessibilityLiveRegion="polite">
+            {vm.repeat === 'single' ? 'Repeating this song' : 'Repeating the queue'}
+          </Txt>
+        ) : null}
         <View style={styles.actions}>
           <RoundAction
             icon="tag-outline"
@@ -163,6 +190,8 @@ function RoundAction(p: { icon: string; label: string; onPress: () => void; test
   );
 }
 
+const REPEAT_ON = moodInfo('relaxed').color;
+
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.text },
   topMid: { flex: 1, alignItems: 'center' },
@@ -181,7 +210,8 @@ const styles = StyleSheet.create({
   info: { gap: space.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight, marginTop: space.text },
   times: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.margin },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.area },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  repeatText: { textAlign: 'center', color: REPEAT_ON, marginTop: -space.tight },
   play: {
     width: 76,
     height: 76,

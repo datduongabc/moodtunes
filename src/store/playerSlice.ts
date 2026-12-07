@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { RepeatMode } from '@/domain/queue';
 import type { Song } from '@/domain/types';
 
 export type PlayerState = {
@@ -12,6 +13,7 @@ export type PlayerState = {
   error: string | null;
   playedAt: Record<number, number>; // last play time per song, for AC-06.1.3
   recent: Song[]; // metadata of the last 50 played songs (AC-10.1.5)
+  repeat: RepeatMode;
 };
 
 const initialState: PlayerState = {
@@ -25,6 +27,7 @@ const initialState: PlayerState = {
   error: null,
   playedAt: {},
   recent: [],
+  repeat: 'none',
 };
 
 export const playerSlice = createSlice({
@@ -46,6 +49,13 @@ export const playerSlice = createSlice({
         s.playedAt[song.id] = a.payload.now;
         s.recent = [song, ...s.recent.filter((r) => r.id !== song.id)].slice(0, 50);
       }
+    },
+    reordered: (s, a: PayloadAction<Song[]>) => {
+      s.queue = a.payload;
+      s.index = 0;
+    },
+    repeatSet: (s, a: PayloadAction<RepeatMode>) => {
+      s.repeat = a.payload;
     },
     removedAt: (s, a: PayloadAction<number>) => {
       s.queue.splice(a.payload, 1);
