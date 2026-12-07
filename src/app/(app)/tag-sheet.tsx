@@ -3,11 +3,12 @@ import { skipToken } from '@reduxjs/toolkit/query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native-paper';
 import { MOODS } from '@/domain/moods';
 import type { Song } from '@/domain/types';
 import { useSongTagsQuery } from '@/data/remote/api';
-import { MoodChip } from '@/presentation/components/MoodChip';
+import { MoodCard } from '@/presentation/components/MoodChip';
+import { PillButton } from '@/presentation/components/PillButton';
 import { Txt } from '@/presentation/components/Txt';
 import { color, space } from '@/presentation/theme/tokens';
 import { useAppSelector } from '@/store';
@@ -57,15 +58,21 @@ function TagSheetBody({ song }: { song: Song }) {
           {song.title}, {song.artistName}
         </Txt>
       </View>
-      <View style={styles.chips}>
-        {MOODS.map((m) => (
-          <MoodChip
-            key={m.code}
-            mood={m.code}
-            selected={!!tags?.[m.code]}
-            pending={tags?.[m.code]?.pending}
-            onPress={() => void toggleTag(song.id, m.code, { note: note.trim() || null })}
-          />
+      <View style={styles.grid}>
+        {[0, 2, 4, 6].map((r) => (
+          <View key={r} style={styles.row}>
+            {MOODS.slice(r, r + 2).map((m) => (
+              <MoodCard
+                key={m.code}
+                mood={m.code}
+                compact
+                role="checkbox"
+                selected={!!tags?.[m.code]}
+                pending={tags?.[m.code]?.pending}
+                onPress={() => void toggleTag(song.id, m.code, { note: note.trim() || null })}
+              />
+            ))}
+          </View>
         ))}
       </View>
       <View style={styles.note}>
@@ -96,9 +103,9 @@ function TagSheetBody({ song }: { song: Song }) {
           </Txt>
         </View>
       ) : null}
-      <Button mode="contained" onPress={done} testID="tag-done">
+      <PillButton onPress={done} testID="tag-done">
         Done
-      </Button>
+      </PillButton>
     </ScrollView>
   );
 }
@@ -108,7 +115,8 @@ const styles = StyleSheet.create({
   loading: { padding: space.area, alignItems: 'center' },
   content: { padding: space.margin, paddingBottom: space.area, gap: space.group },
   head: { gap: space.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
+  grid: { gap: space.grid },
+  row: { flexDirection: 'row', gap: space.grid },
   note: { gap: space.text },
   counter: { flexDirection: 'row', justifyContent: 'space-between' },
   pending: { flexDirection: 'row', gap: space.tight, alignItems: 'center' },

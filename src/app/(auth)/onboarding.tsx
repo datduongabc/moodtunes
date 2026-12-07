@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from 'react-native-paper';
 import type { Mood } from '@/domain/types';
-import { MoodArt } from '@/presentation/components/MoodArt';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { moodGradient } from '@/presentation/components/MoodChip';
+import { PillButton } from '@/presentation/components/PillButton';
 import { Screen } from '@/presentation/components/Screen';
 import { Txt } from '@/presentation/components/Txt';
-import { color, space } from '@/presentation/theme/tokens';
+import { color, radius, space } from '@/presentation/theme/tokens';
 import { completeOnboarding } from '@/store/services';
 
 const PAGES: { title: string; body: string; icon: string; mood: Mood }[] = [
@@ -44,9 +46,11 @@ export default function Onboarding() {
         <Button onPress={() => finish('/sign-in')}>Skip</Button>
       </View>
       <View style={styles.content}>
-        <MoodArt mood={page.mood} icon={page.icon} size={232} />
+        <View style={[styles.art, { backgroundImage: moodGradient(page.mood) }]} accessible={false}>
+          <MaterialCommunityIcons name={page.icon as never} size={120} color="rgba(0,0,0,0.4)" />
+        </View>
         <View style={styles.text}>
-          <Txt variant="headlineMedium" style={styles.center} accessibilityRole="header">
+          <Txt variant="headlineMedium" style={[styles.center, styles.bold]} accessibilityRole="header">
             {page.title}
           </Txt>
           <Txt variant="bodyLarge" muted style={styles.center}>
@@ -60,9 +64,9 @@ export default function Onboarding() {
         </View>
       </View>
       <View style={styles.bottom}>
-        <Button mode="contained" onPress={() => (i < 2 ? setI(i + 1) : finish('/sign-up'))}>
+        <PillButton onPress={() => (i < 2 ? setI(i + 1) : finish('/sign-up'))}>
           {i < 2 ? 'Next' : 'Get started'}
-        </Button>
+        </PillButton>
       </View>
     </Screen>
   );
@@ -78,9 +82,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.margin,
   },
   text: { gap: space.tight },
+  art: { width: 232, height: 232, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center' },
+  bold: { fontWeight: '700' },
   center: { textAlign: 'center' },
   dots: { flexDirection: 'row', gap: space.tight },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.outline },
-  dotActive: { width: 24, backgroundColor: color.primary },
+  dotActive: { width: 24, backgroundColor: color.onSurface },
   bottom: { padding: space.margin },
 });

@@ -1,8 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button } from 'react-native-paper';
 import { moodInfo } from '@/domain/moods';
 import { useSongMoodsQuery } from '@/data/remote/api';
+import { PillButton } from '@/presentation/components/PillButton';
 import { Txt } from '@/presentation/components/Txt';
 import { color, space } from '@/presentation/theme/tokens';
 import { useAppSelector } from '@/store';
@@ -41,14 +41,14 @@ export default function SongInfo() {
           </Txt>
         </View>
       ))}
-      <Button
-        mode="contained-tonal"
+      <PillButton
+        kind="secondary"
         icon="share-variant"
         onPress={() => void shareSong(song, moods?.map((m) => m.mood) ?? [])}
         testID="song-info-share"
       >
         Share song
-      </Button>
+      </PillButton>
     </ScrollView>
   );
 }

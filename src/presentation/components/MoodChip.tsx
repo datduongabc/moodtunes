@@ -69,12 +69,16 @@ export function MoodCard({
   onPress,
   disabled,
   role = 'radio',
+  compact,
+  pending,
 }: {
   mood: Mood;
   selected?: boolean;
   onPress: () => void;
   disabled?: boolean;
-  role?: 'radio' | 'button';
+  role?: 'radio' | 'button' | 'checkbox';
+  compact?: boolean;
+  pending?: boolean;
 }) {
   const m = moodInfo(mood);
   return (
@@ -82,10 +86,17 @@ export function MoodCard({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole={role}
-      accessibilityState={role === 'radio' ? { selected: !!selected, disabled } : { disabled }}
-      accessibilityLabel={m.label}
+      accessibilityState={
+        role === 'radio'
+          ? { selected: !!selected, disabled }
+          : role === 'checkbox'
+            ? { checked: !!selected, disabled }
+            : { disabled }
+      }
+      accessibilityLabel={`${m.label}${pending ? ', waiting to sync' : ''}`}
       style={({ pressed }) => [
         styles.card,
+        compact && styles.cardCompact,
         { backgroundImage: moodGradient(mood) },
         selected && styles.cardSelected,
         pressed && { opacity: 0.85 },
@@ -94,7 +105,15 @@ export function MoodCard({
       <Txt variant="titleMedium" style={styles.cardLabel} numberOfLines={1}>
         {m.label}
       </Txt>
-      <MaterialCommunityIcons name={m.icon as never} size={44} color="rgba(0,0,0,0.28)" style={styles.cardIcon} />
+      <MaterialCommunityIcons
+        name={m.icon as never}
+        size={compact ? 32 : 44}
+        color="rgba(0,0,0,0.28)"
+        style={styles.cardIcon}
+      />
+      {pending ? (
+        <MaterialCommunityIcons name="clock-outline" size={16} color="#000000" style={styles.cardPending} />
+      ) : null}
       {selected ? (
         <View style={styles.cardCheck}>
           <MaterialCommunityIcons name="check" size={16} color={color.onSurface} />
@@ -127,6 +146,8 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: 'transparent',
   },
+  cardCompact: { height: 68 },
+  cardPending: { position: 'absolute', left: space.grid, bottom: space.tight },
   cardSelected: { borderColor: color.onSurface },
   cardLabel: { color: '#000000' },
   cardIcon: { position: 'absolute', right: space.tight, bottom: space.tight },
