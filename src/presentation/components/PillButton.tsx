@@ -4,19 +4,19 @@ import type { ComponentProps } from 'react';
 import { color } from '../theme/tokens';
 
 type Props = Omit<ComponentProps<typeof Button>, 'mode' | 'buttonColor' | 'textColor'> & {
-  /** `primary`: white pill with black text; `secondary`: outlined pill (approved design). */
-  kind?: 'primary' | 'secondary';
+  /** `primary`: white pill with black text; `dark`: black pill on a light card; `secondary`: outlined pill. */
+  kind?: 'primary' | 'dark' | 'secondary';
 };
 
 /** Full-width pill button of the approved design: one white primary action per screen. */
 export function PillButton({ kind = 'primary', style, contentStyle, labelStyle, ...rest }: Props) {
-  const primary = kind === 'primary';
+  const filled = kind !== 'secondary';
   return (
     <Button
-      mode={primary ? 'contained' : 'outlined'}
-      buttonColor={primary ? '#FFFFFF' : undefined}
-      textColor={primary ? '#000000' : color.onSurface}
-      style={[styles.pill, !primary && styles.outline, style]}
+      mode={filled ? 'contained' : 'outlined'}
+      buttonColor={kind === 'primary' ? '#FFFFFF' : kind === 'dark' ? '#000000' : undefined}
+      textColor={kind === 'primary' ? '#000000' : color.onSurface}
+      style={[styles.pill, !filled && styles.outline, style]}
       contentStyle={[styles.content, contentStyle]}
       labelStyle={[styles.label, labelStyle]}
       {...rest}

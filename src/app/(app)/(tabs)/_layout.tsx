@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 import { MiniPlayer } from '@/presentation/components/MiniPlayer';
 import { color, font } from '@/presentation/theme/tokens';
+import { useMoodAccent } from '@/presentation/viewmodels/useMoodAccent';
 
 function TabIcon({
   name,
@@ -26,21 +27,23 @@ const icon = (name: string, focusedName: string) => {
 
 /** Focus sits in the middle of the bar as a raised violet button, as in the approved design. */
 function FocusIcon({ focused }: { focused: boolean }) {
+  const { accent, onAccent } = useMoodAccent();
   return (
-    <View style={[styles.focus, focused && styles.focusActive]}>
-      <MaterialCommunityIcons name="timer-outline" size={28} color={color.onPrimaryContainer} />
+    <View style={[styles.focus, { backgroundColor: accent }, focused && styles.focusActive]}>
+      <MaterialCommunityIcons name="timer-outline" size={28} color={onAccent} />
     </View>
   );
 }
 
 /** Bottom tabs of the approved design (CHANGELOG-spec entry 10): Home, Search, Focus, Chart, Profile. */
 export default function TabsLayout() {
+  const { accent } = useMoodAccent();
   return (
     <View style={{ flex: 1, backgroundColor: color.background }}>
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: color.onSurface,
+          tabBarActiveTintColor: accent,
           tabBarInactiveTintColor: color.onSurfaceVariant,
           tabBarStyle: { backgroundColor: color.background, borderTopColor: color.outlineVariant, height: 80 },
           tabBarLabelStyle: { fontFamily: font.medium, fontSize: 12 },
@@ -75,5 +78,5 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: color.background,
   },
-  focusActive: { backgroundColor: color.primary },
+  focusActive: { borderColor: color.onSurface },
 });

@@ -13,14 +13,21 @@ import { Txt } from '@/presentation/components/Txt';
 import { WeekRing } from '@/presentation/components/WeekRing';
 import { color, MINI_PLAYER_SPACE, radius, space } from '@/presentation/theme/tokens';
 import { useHome } from '@/presentation/viewmodels/useHome';
+import { useMoodAccent } from '@/presentation/viewmodels/useMoodAccent';
 
 /** SCR-05 Home in the layout of the approved design (Figure 7.1). */
 export default function Home() {
   const vm = useHome();
+  const tone = useMoodAccent();
 
   return (
     <Screen offlineText={vm.offline ? "You're offline. Showing saved picks" : null}>
       <ScrollView contentContainerStyle={styles.content}>
+        {/* the top of Home takes the colour of the current mood */}
+        <View
+          pointerEvents="none"
+          style={[styles.glow, { backgroundImage: `linear-gradient(180deg, ${tone.base}66, ${color.background}00)` }]}
+        />
         {/* Brand */}
         <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="MoodTunes">
           <View style={styles.mark}>
@@ -53,15 +60,13 @@ export default function Home() {
         </Pressable>
 
         {/* Ready to focus */}
-        <View
-          style={[styles.focus, { backgroundImage: `linear-gradient(120deg, ${color.primaryContainer}, #4F46E5)` }]}
-        >
+        <View style={[styles.focus, { backgroundImage: `linear-gradient(120deg, ${tone.accent}, ${tone.base})` }]}>
           <View style={styles.rowBetween}>
             <Txt variant="titleLarge" style={[styles.bold, styles.onFocus]}>
               Ready to focus?
             </Txt>
             <View style={styles.badge}>
-              <MaterialCommunityIcons name="timer-outline" size={14} color={color.onPrimaryContainer} />
+              <MaterialCommunityIcons name="timer-outline" size={14} color={tone.onAccent} />
               <Txt variant="labelMedium" style={styles.onFocus}>
                 {`${vm.focus.todayMin} min today`}
               </Txt>
@@ -70,7 +75,7 @@ export default function Home() {
           <Txt variant="bodyLarge" style={styles.onFocus}>
             {`${vm.focus.focusMin} min focus · ${vm.focus.breakMin} min break · ${vm.focus.mixLabel}`}
           </Txt>
-          <PillButton icon="play" onPress={() => router.push('/pomodoro')}>
+          <PillButton kind="dark" icon="play" onPress={() => router.push('/pomodoro')}>
             Start now
           </PillButton>
         </View>
@@ -194,7 +199,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.grid },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.tight },
   focus: { gap: space.grid, padding: space.area, borderRadius: radius.xl, overflow: 'hidden' },
-  onFocus: { color: color.onPrimaryContainer },
+  onFocus: { color: '#000000' },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -202,7 +208,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.grid,
     paddingVertical: space.text,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(0,0,0,0.15)',
   },
   section: { gap: space.group },
   ring: { alignSelf: 'center' },
