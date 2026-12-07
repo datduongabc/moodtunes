@@ -51,6 +51,27 @@ The release APK does not need `.env`: the release workflow reads the same two va
 
 The app needs a development build because it uses native modules (background audio, SQLite, SecureStore); it does not run in Expo Go.
 
+### Building on Windows
+
+Two Windows limits break the native build of the C++ libraries (`react-native-worklets`, `react-native-gesture-handler`). Both were met while preparing Assignment 02.
+
+1. **Spaces in paths.** If your Windows user name has a space, the default SDK folder (`C:\Users\<First Last>\AppData\Local\Android\Sdk`) makes the NDK linker fail with `undefined symbol: std::__ndk1::...`. Create a link without spaces and point `ANDROID_HOME` to it (PowerShell):
+   ```powershell
+   New-Item -ItemType Directory -Force C:\Android | Out-Null
+   New-Item -ItemType Junction -Path C:\Android\Sdk -Target "$env:LOCALAPPDATA\Android\Sdk"
+   [Environment]::SetEnvironmentVariable("ANDROID_HOME", "C:\Android\Sdk", "User")
+   ```
+   Clone the repository into a short path without spaces too, for example `C:\dev\moodtunes`.
+2. **Paths longer than 260 characters.** `ninja` then fails with `Filename longer than 260 characters`. Enable long paths (PowerShell as administrator), install CMake 3.31 from the SDK Manager (SDK Tools, Show Package Details) and, once the first `npx expo run:android` has created the `android` folder, tell Gradle to use it, then build again:
+   ```powershell
+   New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+   ```
+   ```bash
+   echo 'cmake.dir=C\:\\Android\\Sdk\\cmake\\3.31.6' >> android/local.properties
+   ```
+
+After the first build, `npx expo start` is enough. If Metro prints `Using Expo Go`, press `s` to switch to the development build, then `a` to open the app.
+
 ### Install the release APK instead
 
 Download `MoodTunes-<version>.apk` from the latest [GitHub release](../../releases) (or the `MoodTunes-apk` artifact of the **Android release** workflow) and open it on the device. Allow installation from unknown sources when asked.
