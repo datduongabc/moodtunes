@@ -4,7 +4,7 @@ import type { Song } from '@/domain/types';
 import { color, radius, space } from '../theme/tokens';
 import { Txt } from './Txt';
 
-export const SONG_CARD_SIZE = 128;
+export const SONG_CARD_SIZE = 140;
 
 /** Square song card for the horizontal rows on Home (approved design). */
 export function SongCard({ song, onPress, active }: { song: Song; onPress: () => void; active?: boolean }) {
@@ -22,7 +22,7 @@ export function SongCard({ song, onPress, active }: { song: Song; onPress: () =>
         cachePolicy="disk"
         accessible={false}
       />
-      <Txt variant="titleSmall" numberOfLines={1} style={active ? { color: color.primary } : null}>
+      <Txt variant="titleMedium" numberOfLines={2} style={active ? { color: color.primary } : null}>
         {song.title}
       </Txt>
       <Txt variant="bodySmall" muted numberOfLines={1}>
