@@ -53,42 +53,6 @@ export function MoodChip({
   );
 }
 
-/** Large tile used on the check-in screen (8 moods in a 2-column grid). */
-export function MoodTile({
-  mood,
-  selected,
-  onPress,
-  disabled,
-}: {
-  mood: Mood;
-  selected?: boolean;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  const m = moodInfo(mood);
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: !!selected, disabled }}
-      accessibilityLabel={m.label}
-      style={({ pressed }) => [
-        styles.tile,
-        selected && { borderColor: m.color, backgroundColor: tint(m.color) },
-        pressed && { opacity: 0.8 },
-      ]}
-    >
-      <View style={[styles.iconBg, { backgroundColor: m.color }]}>
-        <MaterialCommunityIcons name={m.icon as never} size={22} color={color.inverse} />
-      </View>
-      <Txt variant="titleSmall" numberOfLines={1} style={styles.flex}>
-        {m.label}
-      </Txt>
-    </Pressable>
-  );
-}
-
 /** Gradient of a mood, from its accent tone to its base tone (A01 table 7.2). */
 export const moodGradient = (mood: Mood, angle = 135) => {
   const m = moodInfo(mood);
@@ -153,19 +117,6 @@ const styles = StyleSheet.create({
     borderColor: color.outline,
   },
   compact: { height: 28, paddingHorizontal: space.tight, gap: space.text },
-  tile: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.grid,
-    padding: space.grid,
-    minHeight: 64,
-    borderRadius: radius.large,
-    borderWidth: 1,
-    borderColor: color.outlineVariant,
-    backgroundColor: color.container,
-  },
-  iconBg: { width: 40, height: 40, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   card: {
     flex: 1,
