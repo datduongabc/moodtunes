@@ -1,26 +1,26 @@
-/** Design tokens from the Figma design system (A01 section 7.2). */
+/** Design tokens from the team's UI design (A01 section 7.2, version 1.5). */
 export const color = {
-  background: '#0F0F14',
-  surface: '#16161D',
-  container: '#1E1E27',
-  containerHigh: '#282833',
-  containerHighest: '#33333F',
-  onSurface: '#ECE8F2',
-  onSurfaceVariant: '#B4AFC0',
-  disabled: '#6E6A7A',
-  inverse: '#16161D',
-  outline: '#4A4657',
-  outlineVariant: '#34313D',
-  primary: '#CBB8FF',
-  onPrimary: '#2A1866',
-  primaryContainer: '#46358F',
-  onPrimaryContainer: '#E8DDFF',
+  background: '#000000',
+  surface: '#0A0A0A',
+  container: '#141414',
+  containerHigh: '#1F1F1F',
+  containerHighest: '#2A2A2A',
+  onSurface: '#FFFFFF',
+  onSurfaceVariant: '#A3A3A3',
+  disabled: '#6B6B6B',
+  inverse: '#000000',
+  outline: '#737373', // 3.5:1 on the lightest surface (A01 section 7.2)
+  outlineVariant: '#333333',
+  primary: '#A78BFA',
+  onPrimary: '#1E1048',
+  primaryContainer: '#7C3AED',
+  onPrimaryContainer: '#FFFFFF',
   error: '#FFB4AB',
   errorContainer: '#93000A',
   onErrorContainer: '#FFDAD6',
   success: '#7DDC9A',
   warning: '#FFD27A',
-  offline: '#3A3A46',
+  offline: '#2A2A2A',
 } as const;
 
 /** Spacing scale: 4, 8, 12, 16, 24, 32, 48 (A01 table 7.3). */
