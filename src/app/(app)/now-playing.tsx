@@ -4,14 +4,14 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 import { duration } from '@/core/time';
 import { moodInfo } from '@/domain/moods';
-import { MoodChip } from '@/presentation/components/MoodChip';
+import { MoodChip, moodGradient } from '@/presentation/components/MoodChip';
 import { Screen } from '@/presentation/components/Screen';
 import { StatePanel } from '@/presentation/components/StatePanel';
 import { Txt } from '@/presentation/components/Txt';
-import { color, radius, space, tint } from '@/presentation/theme/tokens';
+import { color, radius, space } from '@/presentation/theme/tokens';
 import { useNowPlaying } from '@/presentation/viewmodels/useNowPlaying';
 import { shareSong } from '@/store/services';
 
@@ -45,10 +45,14 @@ export default function NowPlaying() {
             {vm.source || 'Library'}
           </Txt>
         </View>
-        <IconButton icon="dots-vertical" onPress={() => router.push('/song-info')} accessibilityLabel="Song info" />
+        <IconButton
+          icon="information-outline"
+          onPress={() => router.push('/song-info')}
+          accessibilityLabel="Song info: artist, source and licence"
+        />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.art, accent && { backgroundColor: tint(accent.base, 0.5) }]}>
+        <View style={[styles.art, vm.myMoods[0] && { backgroundImage: moodGradient(vm.myMoods[0], 160) }]}>
           {vm.song.imageUrl ? (
             <Image
               source={{ uri: vm.song.imageUrl }}
@@ -61,15 +65,20 @@ export default function NowPlaying() {
           )}
         </View>
         <View style={styles.info}>
-          <Txt variant="headlineSmall" numberOfLines={2}>
-            {vm.song.title}
-          </Txt>
-          <Txt variant="bodyLarge" muted numberOfLines={1}>
-            {vm.song.artistName}
-          </Txt>
-          {vm.myMoods.length > 0 ? (
+          <View style={styles.titleRow}>
+            <View style={styles.flex}>
+              <Txt variant="headlineSmall" numberOfLines={2}>
+                {vm.song.title}
+              </Txt>
+              <Txt variant="bodyLarge" muted numberOfLines={1}>
+                {vm.song.artistName}
+              </Txt>
+            </View>
+            {accent ? <MoodChip mood={accent.code} selected pending={vm.pending(accent.code)} /> : null}
+          </View>
+          {vm.myMoods.length > 1 ? (
             <View style={styles.tags}>
-              {vm.myMoods.map((m) => (
+              {vm.myMoods.slice(1).map((m) => (
                 <MoodChip key={m} mood={m} selected compact pending={vm.pending(m)} />
               ))}
             </View>
@@ -80,9 +89,9 @@ export default function NowPlaying() {
             minimumValue={0}
             maximumValue={Math.max(1, vm.duration)}
             value={pos}
-            minimumTrackTintColor={color.primary}
+            minimumTrackTintColor={color.onSurface}
             maximumTrackTintColor={color.outlineVariant}
-            thumbTintColor={color.primary}
+            thumbTintColor={color.onSurface}
             onValueChange={setDragging}
             onSlidingComplete={(v) => {
               vm.seek(v);
@@ -109,29 +118,48 @@ export default function NowPlaying() {
             testID="play-pause"
           >
             {vm.isBuffering ? (
-              <ActivityIndicator color={color.onPrimary} size="large" />
+              <ActivityIndicator color={color.inverse} size="large" />
             ) : (
-              <MaterialCommunityIcons name={vm.isPlaying ? 'pause' : 'play'} size={36} color={color.onPrimary} />
+              <MaterialCommunityIcons name={vm.isPlaying ? 'pause' : 'play'} size={40} color={color.inverse} />
             )}
           </Pressable>
           <IconButton icon="skip-next" size={32} onPress={vm.next} disabled={!vm.hasNext} accessibilityLabel="Next" />
         </View>
         <View style={styles.actions}>
-          <Button mode="contained-tonal" icon="tag-outline" onPress={() => router.push('/tag-sheet')} testID="tag-mood">
-            Tag mood
-          </Button>
-          <View style={styles.actionsRight}>
-            <IconButton
-              icon="share-variant"
-              onPress={() => void shareSong(vm.song!, vm.myMoods)}
-              accessibilityLabel="Share song"
-              testID="share-song"
-            />
-            <IconButton icon="playlist-music" onPress={() => router.push('/queue')} accessibilityLabel="Queue" />
-          </View>
+          <RoundAction
+            icon="tag-outline"
+            label="Tag mood"
+            onPress={() => router.push('/tag-sheet')}
+            testID="tag-mood"
+          />
+          <RoundAction icon="playlist-music" label="Queue" onPress={() => router.push('/queue')} />
+          <RoundAction
+            icon="share-variant"
+            label="Share"
+            onPress={() => void shareSong(vm.song!, vm.myMoods)}
+            testID="share-song"
+          />
         </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+/** Round action with its label under it, as in the approved design. */
+function RoundAction(p: { icon: string; label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable
+      onPress={p.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={p.label}
+      testID={p.testID}
+      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+    >
+      <View style={styles.actionCircle}>
+        <MaterialCommunityIcons name={p.icon as never} size={24} color={color.onSurface} />
+      </View>
+      <Txt variant="labelMedium">{p.label}</Txt>
+    </Pressable>
   );
 }
 
@@ -155,13 +183,24 @@ const styles = StyleSheet.create({
   times: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.margin },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.area },
   play: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: color.primary,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: color.onSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  actionsRight: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1, minWidth: 0 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.grid },
+  actions: { flexDirection: 'row', justifyContent: 'space-evenly', marginTop: space.tight },
+  action: { alignItems: 'center', gap: space.tight, minWidth: 64 },
+  actionCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: color.outline,
+  },
 });
