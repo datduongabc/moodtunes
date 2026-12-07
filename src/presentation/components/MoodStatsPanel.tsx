@@ -1,25 +1,30 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Appbar, SegmentedButtons } from 'react-native-paper';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Button, SegmentedButtons } from 'react-native-paper';
 import { moodInfo } from '@/domain/moods';
-import { Screen } from '@/presentation/components/Screen';
-import { SkeletonRow } from '@/presentation/components/SongRow';
-import { StatePanel } from '@/presentation/components/StatePanel';
-import { Txt } from '@/presentation/components/Txt';
-import { color, radius, space } from '@/presentation/theme/tokens';
-import { useMoodStats, type StatsPeriod } from '@/presentation/viewmodels/useMoodStats';
+import { buildMoodSummaryMessage } from '@/domain/share';
+import { SkeletonRow } from './SongRow';
+import { StatePanel } from './StatePanel';
+import { Txt } from './Txt';
+import { color, MINI_PLAYER_SPACE, radius, space } from '../theme/tokens';
+import { useMoodStats, type StatsPeriod } from '../viewmodels/useMoodStats';
 
-/** Mood statistics (FR-14): share of each mood in my own tags this week or this month. */
-export default function MoodStats() {
+/**
+ * Mood statistics (FR-14), shown in Profile: share of each mood in my own tags this week or this
+ * month, with sharing of the summary as text through the Android share sheet (FR-26).
+ */
+export function MoodStatsPanel({ onShareError }: { onShareError: () => void }) {
   const vm = useMoodStats();
   const periodText = vm.period === 'week' ? 'this week' : 'this month';
+  const share = async () => {
+    try {
+      await Share.share({ message: buildMoodSummaryMessage(vm.period, vm.shares) });
+    } catch {
+      onShareError();
+    }
+  };
   return (
-    <Screen>
-      <Appbar.Header style={styles.bar}>
-        <Appbar.BackAction onPress={() => router.back()} accessibilityLabel="Back" />
-        <Appbar.Content title="Mood statistics" />
-      </Appbar.Header>
+    <View style={styles.flex}>
       <View style={styles.periods}>
         <SegmentedButtons
           value={vm.period}
@@ -58,6 +63,9 @@ export default function MoodStats() {
               </View>
             );
           })}
+          <Button mode="outlined" icon="share-variant" onPress={() => void share()} style={styles.share}>
+            {vm.period === 'week' ? 'Share my week' : 'Share my month'}
+          </Button>
         </ScrollView>
       ) : null}
       {vm.state === 'loading' ? Array.from({ length: 4 }, (_, k) => <SkeletonRow key={k} />) : null}
@@ -77,14 +85,15 @@ export default function MoodStats() {
           onAction={vm.retry}
         />
       ) : null}
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: color.background },
+  flex: { flex: 1 },
+  share: { marginTop: space.tight },
   periods: { paddingHorizontal: space.margin, paddingBottom: space.grid },
-  content: { padding: space.margin, gap: space.group },
+  content: { padding: space.margin, gap: space.group, paddingBottom: MINI_PLAYER_SPACE },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.grid },
   label: { flexDirection: 'row', alignItems: 'center', gap: space.tight, width: 112 },
   track: { flex: 1, height: 12, borderRadius: radius.full, backgroundColor: color.containerHigh, overflow: 'hidden' },

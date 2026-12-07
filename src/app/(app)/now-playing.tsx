@@ -26,7 +26,7 @@ export default function NowPlaying() {
           icon="music-note-off"
           title="Nothing is playing"
           action="Browse songs"
-          onAction={() => router.replace('/library')}
+          onAction={() => router.replace('/search')}
         />
       </Screen>
     );

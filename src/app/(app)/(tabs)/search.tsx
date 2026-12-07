@@ -1,9 +1,8 @@
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Searchbar } from 'react-native-paper';
 import { MOODS, moodInfo } from '@/domain/moods';
-import { MoodChip } from '@/presentation/components/MoodChip';
+import { MoodCard, MoodChip } from '@/presentation/components/MoodChip';
 import { Screen } from '@/presentation/components/Screen';
 import { SkeletonRow, SongRow } from '@/presentation/components/SongRow';
 import { StatePanel } from '@/presentation/components/StatePanel';
@@ -11,18 +10,32 @@ import { Txt } from '@/presentation/components/Txt';
 import { color, MINI_PLAYER_SPACE, space } from '@/presentation/theme/tokens';
 import { useLibrary } from '@/presentation/viewmodels/useLibrary';
 
-/** SCR-06 Library and search (FR-02), with the mood filter of FR-18. */
-export default function Library() {
+/** SCR-06 Search tab (FR-02), with the mood filter of FR-18 and the "Browse by mood" grid of the design. */
+export default function Search() {
   const vm = useLibrary();
+  const browsing = !vm.query && !vm.mood;
+  const browse = (
+    <View style={styles.browse}>
+      <Txt variant="titleMedium" accessibilityRole="header">
+        Browse by mood
+      </Txt>
+      {Array.from({ length: Math.ceil(MOODS.length / 2) }, (_, r) => (
+        <View key={r} style={styles.browseRow}>
+          {MOODS.slice(r * 2, r * 2 + 2).map((m) => (
+            <MoodCard key={m.code} mood={m.code} role="button" onPress={() => vm.toggleMood(m.code)} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
   return (
     <Screen>
       <Appbar.Header style={styles.bar}>
-        <Appbar.BackAction onPress={() => router.back()} accessibilityLabel="Back" />
-        <Appbar.Content title="Library" />
+        <Appbar.Content title="Search" titleStyle={styles.title} />
       </Appbar.Header>
       <View style={styles.search}>
         <Searchbar
-          placeholder="Search songs or artists"
+          placeholder="Songs or artists"
           value={vm.text}
           onChangeText={vm.setText}
           autoFocus={false}
@@ -30,17 +43,19 @@ export default function Library() {
           accessibilityLabel="Search songs or artists"
         />
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.filtersWrap}
-        contentContainerStyle={styles.filters}
-        accessibilityLabel="Filter by mood"
-      >
-        {MOODS.map((m) => (
-          <MoodChip key={m.code} mood={m.code} selected={vm.mood === m.code} onPress={() => vm.toggleMood(m.code)} />
-        ))}
-      </ScrollView>
+      {browsing ? null : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filtersWrap}
+          contentContainerStyle={styles.filters}
+          accessibilityLabel="Filter by mood"
+        >
+          {MOODS.map((m) => (
+            <MoodChip key={m.code} mood={m.code} selected={vm.mood === m.code} onPress={() => vm.toggleMood(m.code)} />
+          ))}
+        </ScrollView>
+      )}
       {vm.state === 'success' ? (
         <FlashList
           data={vm.items}
@@ -48,11 +63,14 @@ export default function Library() {
           onEndReached={vm.loadMore}
           onEndReachedThreshold={0.5}
           ListHeaderComponent={
-            <Txt variant="labelMedium" muted style={styles.caption}>
-              {vm.query || vm.mood
-                ? `${vm.total} songs${vm.mood ? ` tagged ${moodInfo(vm.mood).label}` : ''}`
-                : 'Sorted A to Z'}
-            </Txt>
+            <>
+              {browsing ? browse : null}
+              <Txt variant="labelMedium" muted style={styles.caption}>
+                {vm.query || vm.mood
+                  ? `${vm.total} songs${vm.mood ? ` tagged ${moodInfo(vm.mood).label}` : ''}`
+                  : 'All songs, A to Z'}
+              </Txt>
+            </>
           }
           ListFooterComponent={vm.loadingMore ? <ActivityIndicator style={styles.more} /> : null}
           contentContainerStyle={{ paddingBottom: MINI_PLAYER_SPACE }}
@@ -96,7 +114,10 @@ export default function Library() {
 
 const styles = StyleSheet.create({
   bar: { backgroundColor: color.background },
-  search: { paddingHorizontal: space.margin, paddingBottom: space.tight },
+  title: { fontSize: 28, fontWeight: '700' },
+  browse: { gap: space.grid, paddingHorizontal: space.margin, paddingBottom: space.grid },
+  browseRow: { flexDirection: 'row', gap: space.grid },
+  search: { paddingHorizontal: space.margin, paddingBottom: space.grid },
   filtersWrap: { flexGrow: 0 },
   filters: { gap: space.tight, paddingHorizontal: space.margin, paddingBottom: space.tight },
   caption: { paddingHorizontal: space.margin, paddingVertical: space.tight },

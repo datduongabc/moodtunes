@@ -89,6 +89,57 @@ export function MoodTile({
   );
 }
 
+/** Gradient of a mood, from its accent tone to its base tone (A01 table 7.2). */
+export const moodGradient = (mood: Mood, angle = 135) => {
+  const m = moodInfo(mood);
+  return `linear-gradient(${angle}deg, ${m.color}, ${m.base})`;
+};
+
+/**
+ * Large gradient card of the approved design (check-in, Search "Browse by mood"). The label is dark
+ * on the light start of the gradient, and the icon is repeated large and faded in the corner.
+ */
+export function MoodCard({
+  mood,
+  selected,
+  onPress,
+  disabled,
+  role = 'radio',
+}: {
+  mood: Mood;
+  selected?: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+  role?: 'radio' | 'button';
+}) {
+  const m = moodInfo(mood);
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole={role}
+      accessibilityState={role === 'radio' ? { selected: !!selected, disabled } : { disabled }}
+      accessibilityLabel={m.label}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundImage: moodGradient(mood) },
+        selected && styles.cardSelected,
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <Txt variant="titleMedium" style={styles.cardLabel} numberOfLines={1}>
+        {m.label}
+      </Txt>
+      <MaterialCommunityIcons name={m.icon as never} size={44} color="rgba(0,0,0,0.28)" style={styles.cardIcon} />
+      {selected ? (
+        <View style={styles.cardCheck}>
+          <MaterialCommunityIcons name="check" size={16} color={color.onSurface} />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   touch: { minHeight: TOUCH, justifyContent: 'center' },
   chip: {
@@ -116,4 +167,27 @@ const styles = StyleSheet.create({
   },
   iconBg: { width: 40, height: 40, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
+  card: {
+    flex: 1,
+    height: 96,
+    borderRadius: radius.large,
+    padding: space.grid,
+    overflow: 'hidden',
+    borderWidth: 3,
+    borderColor: 'transparent',
+  },
+  cardSelected: { borderColor: color.onSurface },
+  cardLabel: { color: '#000000' },
+  cardIcon: { position: 'absolute', right: space.tight, bottom: space.tight },
+  cardCheck: {
+    position: 'absolute',
+    top: space.tight,
+    right: space.tight,
+    width: 24,
+    height: 24,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.inverse,
+  },
 });

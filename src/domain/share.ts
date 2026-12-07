@@ -29,3 +29,16 @@ export function buildSongSharePayload(song: Song, moods: Mood[]): SongSharePaylo
     url,
   };
 }
+
+export type MoodSummaryShare = { mood: Mood; share: number };
+
+/**
+ * Text for sharing the listener's mood summary from Profile (FR-26), for example
+ * "My week on MoodTunes: Relaxed 45%, Happy 30%, Focused 25%". At most three moods are named.
+ */
+export function buildMoodSummaryMessage(period: 'week' | 'month', shares: readonly MoodSummaryShare[]): string {
+  const head = `My ${period} on MoodTunes`;
+  if (shares.length === 0) return `${head}: no moods tagged yet`;
+  const parts = shares.slice(0, 3).map((s) => `${moodInfo(s.mood).label} ${Math.round(s.share * 100)}%`);
+  return `${head}: ${parts.join(', ')}`;
+}

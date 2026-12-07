@@ -35,7 +35,7 @@ export default function Home() {
       </View>
       <View style={styles.top}>
         <Pressable
-          onPress={() => router.push('/library')}
+          onPress={() => router.push('/search')}
           accessibilityRole="search"
           style={styles.search}
           accessibilityLabel="Search songs or artists"
