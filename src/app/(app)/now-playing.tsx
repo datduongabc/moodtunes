@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { IconButton } from 'react-native-paper';
 import { duration } from '@/core/time';
 import { moodInfo } from '@/domain/moods';
-import { MoodChip, moodGradient } from '@/presentation/components/MoodChip';
+import { MoodChip, MoodIcon, moodGradient } from '@/presentation/components/MoodChip';
 import { Screen } from '@/presentation/components/Screen';
 import { StatePanel } from '@/presentation/components/StatePanel';
 import { Txt } from '@/presentation/components/Txt';
@@ -32,9 +32,16 @@ export default function NowPlaying() {
     );
   }
   const accent = vm.myMoods[0] ? moodInfo(vm.myMoods[0]) : null;
+  const tone = vm.toneMood ? moodInfo(vm.toneMood) : null;
   const pos = dragging ?? vm.position;
   return (
     <Screen edges={['top', 'bottom']}>
+      {tone ? (
+        <View
+          pointerEvents="none"
+          style={[styles.glow, { backgroundImage: `linear-gradient(180deg, ${tone.base}99, ${color.background}00)` }]}
+        />
+      ) : null}
       <View style={styles.top}>
         <IconButton icon="chevron-down" onPress={() => router.back()} accessibilityLabel="Collapse player" />
         <View style={styles.topMid}>
@@ -52,7 +59,7 @@ export default function NowPlaying() {
         />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.art, vm.myMoods[0] && { backgroundImage: moodGradient(vm.myMoods[0], 160) }]}>
+        <View style={[styles.art, vm.toneMood && { backgroundImage: moodGradient(vm.toneMood, 160) }]}>
           {vm.song.imageUrl ? (
             <Image
               source={{ uri: vm.song.imageUrl }}
@@ -75,6 +82,22 @@ export default function NowPlaying() {
               </Txt>
             </View>
             {accent ? <MoodChip mood={accent.code} selected pending={vm.pending(accent.code)} /> : null}
+          </View>
+          <View
+            style={styles.community}
+            accessible
+            accessibilityLabel={
+              vm.community
+                ? `${vm.community.listeners} listeners feel ${moodInfo(vm.community.mood).label} with this song`
+                : 'No listener has tagged this song yet'
+            }
+          >
+            {vm.community ? <MoodIcon mood={vm.community.mood} size={18} /> : null}
+            <Txt variant="bodyMedium" muted>
+              {vm.community
+                ? `${vm.community.listeners} ${vm.community.listeners === 1 ? 'listener feels' : 'listeners feel'} ${moodInfo(vm.community.mood).label} with this song`
+                : 'Be the first to tag the mood of this song'}
+            </Txt>
           </View>
           {vm.myMoods.length > 1 ? (
             <View style={styles.tags}>
@@ -222,6 +245,8 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.grid },
+  community: { flexDirection: 'row', alignItems: 'center', gap: space.tight, marginTop: space.text },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
   actions: { flexDirection: 'row', justifyContent: 'space-evenly', marginTop: space.tight },
   action: { alignItems: 'center', gap: space.tight, minWidth: 64 },
   actionCircle: {
