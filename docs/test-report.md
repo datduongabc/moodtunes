@@ -86,9 +86,9 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays 8 moods and 4 optional contexts. | Pending |
-| TC-26 | AC-05.1.2 | SCR-04 | Select a mood (+ optional context) and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
-| TC-27 | AC-05.1.3 | SCR-04 | Tap `Not now` on Check-in. | Navigates to Home (`SCR-05`) without starting playback. | Pending |
+| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays the 8 moods as cards (no context choice, CHANGELOG-spec entry 17). | Pending |
+| TC-26 | AC-05.1.2 | SCR-04 | Select a mood and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
+| TC-27 | AC-05.1.3 | SCR-04 | Tap `Skip` or `Skip for now` on Check-in. | Navigates to Home (`SCR-05`) without starting playback. | Pending |
 | TC-28 | AC-05.1.5 | SCR-04 | Return to app from background while music is playing. | Check-in screen is NOT shown; player stays active. | Pending |
 | TC-29 | AC-06.1.1 | SCR-05 | Select a mood and view `Picked for <Mood>` on Home. | Up to 20 songs ordered by recommendation score; sample note shown if `isSample=true`. | Pending |
 
@@ -144,7 +144,7 @@ FR-08 was removed during Assignment 02 (CHANGELOG-spec entry 12). TC-33 to TC-35
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | TC-51 | AC-13.1.1 | SCR-10 | Open a chart that has a previous snapshot. | Each row shows an up or down arrow with the number of places, a dash when unchanged, or `NEW`; TalkBack reads "Rank 3, Up 2". | Pending |
-| TC-52 | AC-14.1.1 | Profile › Moods | Tag songs with several moods, open Profile and the `Moods` section; switch between `This week` and `This month`. | Each mood shows its share of my tags for the period, largest first; with no tags the empty state is shown. | Pending |
+| TC-52 | AC-14.1.1 | Profile › Overview | Tag songs with several moods, open Profile › Overview, card `Mood statistics`; switch between `This week` and `This month`. | Each mood shows its share of my tags for the period, largest first; with no tags the empty state is shown. | Pending |
 | TC-53 | AC-18.1.1 | SCR-06 | Open the Search tab, tap the `Focused` card, then type a search term. | Only songs with community `Focused` tags are listed, also combined with the search term; tapping the chip again clears the filter. | Pending |
 
 ### Should-have: FR-25 Quick question, FR-26 Mood summary sharing
@@ -152,4 +152,5 @@ FR-08 was removed during Assignment 02 (CHANGELOG-spec entry 12). TC-33 to TC-35
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | TC-54 | FR-25 | SCR-05 | Play two songs without tagging them, return to Home and tap a mood under *Which mood fits this song?* | The tag is saved at once (also offline, with the pending marker); a snackbar thanks the listener and the next untagged song is asked. | Pending |
-| TC-55 | FR-26 | SCR-16 / SCR-05 | Tag songs this week, then tap `Share my week` in Profile › Moods or on Home. | The share sheet opens with "My week on MoodTunes: <mood> <percent>%, …" naming at most three moods. | Pending |
+| TC-55 | FR-26 | Share screen | Tag songs this week, tap `Share my week` on Home or in Profile › Overview, write a note and tap `Share`. | The preview shows the mood of each day; the counter stops at 200 characters; the share sheet opens with the note and "My week on MoodTunes: <mood> <percent>%, …" naming at most three moods. | Pending |
+| TC-56 | FR-26 | Share screen | Tap `Share my focus` in Profile › Overview and tap `Share`. | The share sheet opens with "Today's focus on MoodTunes: <minutes> min, <n> sessions in total". | Pending |
