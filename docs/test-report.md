@@ -154,3 +154,11 @@ FR-08 was removed during Assignment 02 (CHANGELOG-spec entry 12). TC-33 to TC-35
 | TC-54 | FR-25 | SCR-05 | Play two songs without tagging them, return to Home and tap a mood under *Which mood fits this song?* | The tag is saved at once (also offline, with the pending marker); a snackbar thanks the listener and the next untagged song is asked. | Pending |
 | TC-55 | FR-26 | Share screen | Tag songs this week, tap `Share my week` on Home or in Profile › Overview, write a note and tap `Share`. | The preview shows the mood of each day; the counter stops at 200 characters; the share sheet opens with the note and "My week on MoodTunes: <mood> <percent>%, …" naming at most three moods. | Pending |
 | TC-56 | FR-26 | Share screen | Tap `Share my focus` in Profile › Overview and tap `Share`. | The share sheet opens with "Today's focus on MoodTunes: <minutes> min, <n> sessions in total". | Pending |
+
+### Design additions (CHANGELOG-spec entry 18)
+
+| TC ID | Requirement | Screen | Test Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-57 | FR-03 | SCR-07 | Start a chart with Play all, open Now Playing and tap Shuffle. | The current song keeps playing at the same position; Queue shows the other songs in a new order. | Pending |
+| TC-58 | FR-03 | SCR-07 | Tap Repeat three times. | The icon and text change to repeat queue, repeat this song ("Repeating this song"), then off; with repeat this song the song starts again when it ends. | Pending |
+| TC-59 | FR-12 | SCR-13 | Start a 5-minute focus, let it reach the break, then tap End session. | The running screen shows "Focus · Round 1", then "Break · Round 1" with "Next: Focus 5 min"; End session shows "Session complete" with 1 round and 5 min focused; Done returns to the setup. | Pending |
