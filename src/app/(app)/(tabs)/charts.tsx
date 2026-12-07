@@ -104,7 +104,8 @@ export default function Charts() {
               <SongRow
                 song={item.song}
                 onPress={() => void vm.playAll(index)}
-                subtitle={`${item.song.artistName} · ${moodInfo(vm.mood).label} · ${item.votes} votes`}
+                subtitle={`${item.song.artistName} · ${item.votes} votes`}
+                meter={{ value: vm.maxVotes > 0 ? item.votes / vm.maxVotes : 0, color: moodInfo(vm.mood).color }}
                 leading={<RankCell rank={item.rank} movement={rankMovement(item.rank, item.previousRank)} />}
                 trailing={
                   <View style={styles.actions}>

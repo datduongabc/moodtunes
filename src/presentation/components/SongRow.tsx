@@ -25,6 +25,7 @@ export function SongRow({
   trailing,
   subtitle,
   active,
+  meter,
 }: {
   song: Song;
   onPress?: () => void;
@@ -32,6 +33,8 @@ export function SongRow({
   trailing?: ReactNode;
   subtitle?: string;
   active?: boolean;
+  /** Optional bar under the text, 0 to 1 (Chart: share of votes against the first song). */
+  meter?: { value: number; color: string };
 }) {
   return (
     <Pressable
@@ -49,6 +52,16 @@ export function SongRow({
         <Txt variant="bodySmall" muted numberOfLines={1}>
           {subtitle ?? song.artistName}
         </Txt>
+        {meter ? (
+          <View style={styles.meter}>
+            <View
+              style={[
+                styles.meterFill,
+                { width: `${Math.max(4, Math.round(meter.value * 100))}%`, backgroundColor: meter.color },
+              ]}
+            />
+          </View>
+        ) : null}
       </View>
       {trailing ?? (
         <Txt variant="bodySmall" muted>
@@ -82,4 +95,12 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, minWidth: 0 },
   block: { backgroundColor: color.container, borderRadius: radius.small },
+  meter: {
+    height: 4,
+    marginTop: space.text,
+    borderRadius: 2,
+    backgroundColor: color.containerHigh,
+    overflow: 'hidden',
+  },
+  meterFill: { height: 4, borderRadius: 2 },
 });
