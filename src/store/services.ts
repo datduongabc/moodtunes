@@ -135,6 +135,7 @@ export function checkPomodoro(now = Date.now()) {
     Vibration.vibrate([0, 250, 150, 250]);
     // the break is measured from the moment focus ended, not from when the app noticed it
     dispatch(pomodoroActions.started({ phase: 'break', endsAtMs: s.endsAtMs! + s.breakMin * 60_000 }));
+    dispatch(pomodoroActions.roundCompleted(s.focusMin));
     dispatch(uiActions.snack(`Focus complete! Enjoy a ${s.breakMin}-min break`));
     dispatch(
       pomodoroActions.sessionQueued({
@@ -149,6 +150,7 @@ export function checkPomodoro(now = Date.now()) {
     checkPomodoro(now); // the break may also be over already
   } else if (due === 'breakDone') {
     Vibration.vibrate(250);
+    dispatch(pomodoroActions.breakCompleted(s.breakMin));
     dispatch(pomodoroActions.reset());
     dispatch(uiActions.snack('Break finished! Ready for another focus session'));
   }

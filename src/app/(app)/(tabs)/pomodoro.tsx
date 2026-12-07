@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { Appbar, Button, Chip, IconButton } from 'react-native-paper';
 import { MOODS, moodInfo } from '@/domain/moods';
 import {
@@ -10,11 +11,12 @@ import {
   FOCUS_MIN_MIN,
   POMODORO_PRESETS,
 } from '@/domain/pomodoro';
-import { MoodChip } from '@/presentation/components/MoodChip';
+import { moodGradient } from '@/presentation/components/MoodChip';
 import { PillButton } from '@/presentation/components/PillButton';
 import { Screen } from '@/presentation/components/Screen';
 import { Cover } from '@/presentation/components/SongRow';
 import { Txt } from '@/presentation/components/Txt';
+import { minutesLabel } from '@/core/time';
 import { color, MINI_PLAYER_SPACE, radius, space } from '@/presentation/theme/tokens';
 import { usePomodoro } from '@/presentation/viewmodels/usePomodoro';
 
@@ -34,7 +36,7 @@ export default function Pomodoro() {
           </Txt>
         </View>
       </Appbar.Header>
-      {vm.phase === 'idle' ? <Setup vm={vm} /> : <Running vm={vm} />}
+      {vm.phase !== 'idle' ? <Running vm={vm} /> : vm.summary ? <Summary vm={vm} /> : <Setup vm={vm} />}
     </Screen>
   );
 }
@@ -118,11 +120,26 @@ function Setup({ vm }: { vm: VM }) {
         <Txt variant="titleMedium" accessibilityRole="header">
           Focus music
         </Txt>
-        <View style={styles.chips}>
-          {MOODS.map((m) => (
-            <MoodChip key={m.code} mood={m.code} selected={vm.mood === m.code} onPress={() => vm.setMood(m.code)} />
-          ))}
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.mixes}>
+          {MOODS.map((m) => {
+            const selected = vm.mood === m.code;
+            return (
+              <Pressable
+                key={m.code}
+                onPress={() => vm.setMood(m.code)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${m.label} mix`}
+                style={[styles.mix, selected && styles.mixSelected]}
+              >
+                <View style={[styles.mixArt, { backgroundImage: moodGradient(m.code) }]}>
+                  <MaterialCommunityIcons name={m.icon as never} size={44} color="rgba(0,0,0,0.45)" />
+                </View>
+                <Txt variant="titleSmall" numberOfLines={1}>{`${m.label} mix`}</Txt>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
       <PillButton icon="play" onPress={() => void vm.startFocus()} loading={vm.startingMusic} testID="pomodoro-start">
@@ -187,15 +204,78 @@ function Stepper(p: {
   );
 }
 
+/** "Session complete" of the design (page 15), shown when a run with completed rounds ends. */
+function Summary({ vm }: { vm: VM }) {
+  const run = vm.summary!;
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <View>
+        <Txt variant="labelLarge" muted>
+          Session complete
+        </Txt>
+        <Txt variant="headlineMedium" style={styles.bold}>
+          Great focus today
+        </Txt>
+      </View>
+      <View style={styles.cycles}>
+        <Txt style={styles.cyclesNumber}>{run.rounds}</Txt>
+        <Txt variant="titleMedium">{run.rounds === 1 ? 'focus round' : 'focus rounds'}</Txt>
+        <View style={styles.checks}>
+          {Array.from({ length: Math.min(run.rounds, 8) }, (_, k) => (
+            <View key={k} style={styles.check}>
+              <MaterialCommunityIcons name="check" size={18} color={color.onPrimaryContainer} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.steppers}>
+        <SummaryTile label="Focused time" value={minutesLabel(run.focusMin)} />
+        <SummaryTile label="Break time" value={minutesLabel(run.breakMin)} />
+      </View>
+      <View style={styles.steppers}>
+        <SummaryTile label="Songs played" value={String(vm.songsPlayed)} />
+        <SummaryTile label="Focused today" value={minutesLabel(vm.todayFocusMinutes)} />
+      </View>
+      <Txt variant="bodyMedium" muted>
+        {`${moodInfo(vm.mood).label} mix played during your focus.`}
+      </Txt>
+      <PillButton
+        kind="secondary"
+        icon="share-variant"
+        onPress={() => router.push({ pathname: '/share-card', params: { kind: 'focus' } })}
+      >
+        Share my focus
+      </PillButton>
+      <PillButton onPress={vm.closeSummary}>Done</PillButton>
+    </ScrollView>
+  );
+}
+
+function SummaryTile({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.tile}>
+      <Txt variant="labelMedium" muted>
+        {label}
+      </Txt>
+      <Txt variant="titleLarge">{value}</Txt>
+    </View>
+  );
+}
+
 /** Running focus or break (Figure 7.3): countdown, progress, music and controls (AC-12.1.2). */
 function Running({ vm }: { vm: VM }) {
   const isBreak = vm.phase === 'break';
   const tone = isBreak ? BREAK_TONE : color.primary;
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Txt variant="titleMedium" style={{ color: tone }}>
-        {isBreak ? 'Break' : `Focus · ${moodInfo(vm.mood).label} music`}
-      </Txt>
+      <View style={styles.runHead}>
+        <Txt variant="titleMedium" style={{ color: tone }}>
+          {isBreak ? `Break · Round ${vm.round}` : `Focus · Round ${vm.round}`}
+        </Txt>
+        <Txt variant="bodyMedium" muted>
+          {isBreak ? `Next: Focus ${vm.focusMin} min` : `${moodInfo(vm.mood).label} mix`}
+        </Txt>
+      </View>
       <View style={styles.clockBox}>
         <Txt style={styles.clock} accessibilityLabel={`Remaining ${vm.timeText}`}>
           {vm.timeText}
@@ -261,6 +341,49 @@ function Running({ vm }: { vm: VM }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  bold: { fontWeight: '700' },
+  mixes: { gap: space.grid },
+  mix: {
+    width: 120,
+    gap: space.tight,
+    padding: space.text,
+    borderRadius: radius.large,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  mixSelected: { borderColor: color.onSurface },
+  mixArt: {
+    height: 104,
+    borderRadius: radius.medium,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  runHead: { gap: space.text },
+  cycles: {
+    alignItems: 'center',
+    gap: space.tight,
+    padding: space.area,
+    borderRadius: radius.xl,
+    backgroundColor: color.container,
+  },
+  cyclesNumber: { fontSize: 64, lineHeight: 72, fontWeight: '700', color: color.primary },
+  checks: { flexDirection: 'row', gap: space.tight },
+  check: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.primaryContainer,
+  },
+  tile: {
+    flex: 1,
+    gap: space.text,
+    padding: space.group,
+    borderRadius: radius.large,
+    backgroundColor: color.container,
+  },
   bar: { backgroundColor: color.background },
   title: { fontSize: 28, fontWeight: '700' },
   badge: {

@@ -15,6 +15,19 @@ export type PomodoroState = {
    * when the connection returns, and added to the statistics meanwhile (UC-10 exception 4a).
    */
   pending: PendingSession[];
+  /**
+   * The current run of focus rounds, kept in memory for the "Session complete" summary of the
+   * design: when it started, completed rounds and their minutes. `ended` is set when the run stops.
+   */
+  run: PomodoroRun | null;
+};
+
+export type PomodoroRun = {
+  startedAt: number;
+  rounds: number;
+  focusMin: number;
+  breakMin: number;
+  ended: boolean;
 };
 
 const initialState: PomodoroState = {
@@ -26,6 +39,7 @@ const initialState: PomodoroState = {
   endsAtMs: null,
   pausedRemainingSec: null,
   pending: [],
+  run: null,
 };
 
 export const pomodoroSlice = createSlice({
@@ -76,6 +90,26 @@ export const pomodoroSlice = createSlice({
       s.phase = 'idle';
       s.endsAtMs = null;
       s.pausedRemainingSec = null;
+      // a run with completed rounds ends with its summary; a run without any is dropped
+      if (s.run) {
+        if (s.run.rounds > 0) s.run.ended = true;
+        else s.run = null;
+      }
+    },
+    runStarted: (s, a: PayloadAction<number>) => {
+      if (!s.run || s.run.ended) s.run = { startedAt: a.payload, rounds: 0, focusMin: 0, breakMin: 0, ended: false };
+    },
+    roundCompleted: (s, a: PayloadAction<number>) => {
+      if (s.run) {
+        s.run.rounds += 1;
+        s.run.focusMin += a.payload;
+      }
+    },
+    breakCompleted: (s, a: PayloadAction<number>) => {
+      if (s.run) s.run.breakMin += a.payload;
+    },
+    runCleared: (s) => {
+      s.run = null;
     },
     cleared: () => initialState,
   },

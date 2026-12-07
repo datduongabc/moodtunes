@@ -22,6 +22,7 @@ export function usePomodoro() {
   const [fetchRecs, recsState] = useLazyRecommendationsQuery();
   const [now, setNow] = useState(() => Date.now());
   const nowPlaying = useAppSelector((s) => s.player.queue[s.player.index] ?? null);
+  const playedAt = useAppSelector((s) => s.player.playedAt);
 
   useEffect(() => {
     if (state.endsAtMs === null) return;
@@ -41,6 +42,7 @@ export function usePomodoro() {
         : remainingSeconds(state.endsAtMs, now);
 
   const startFocus = async () => {
+    dispatch(pomodoroActions.runStarted(Date.now()));
     dispatch(
       pomodoroActions.started({
         phase: 'focus',
@@ -99,6 +101,12 @@ export function usePomodoro() {
     progress:
       state.phase === 'idle' ? 0 : 1 - activeSec / ((state.phase === 'break' ? state.breakMin : state.focusMin) * 60),
     nowPlaying,
+    // rounds of the current run (design: "Round 2", "Next: Focus 25 min", "Session complete")
+    round: state.phase === 'break' ? (state.run?.rounds ?? 0) : (state.run?.rounds ?? 0) + 1,
+    run: state.run,
+    summary: state.run?.ended ? state.run : null,
+    songsPlayed: state.run ? Object.values(playedAt).filter((t) => t >= state.run!.startedAt).length : 0,
+    closeSummary: () => dispatch(pomodoroActions.runCleared()),
     startingMusic: recsState.isFetching,
     todayFocusMinutes: stats.todayFocusMinutes,
     totalSessions: stats.totalSessions,
