@@ -1,4 +1,4 @@
-import { buildMoodSummaryMessage, buildSongSharePayload } from '../share';
+import { buildFocusSummaryMessage, buildMoodSummaryMessage, buildSongSharePayload } from '../share';
 import type { Song } from '../types';
 
 const song: Song = {
@@ -52,5 +52,12 @@ describe('buildMoodSummaryMessage', () => {
 
   it('says so when no mood is tagged', () => {
     expect(buildMoodSummaryMessage('month', [])).toBe('My month on MoodTunes: no moods tagged yet');
+  });
+});
+
+describe('buildFocusSummaryMessage', () => {
+  it("gives today's minutes and the number of sessions", () => {
+    expect(buildFocusSummaryMessage(75, 12)).toBe("Today's focus on MoodTunes: 75 min, 12 sessions in total");
+    expect(buildFocusSummaryMessage(25, 1)).toBe("Today's focus on MoodTunes: 25 min, 1 session in total");
   });
 });

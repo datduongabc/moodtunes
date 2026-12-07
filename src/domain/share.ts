@@ -42,3 +42,9 @@ export function buildMoodSummaryMessage(period: 'week' | 'month', shares: readon
   const parts = shares.slice(0, 3).map((s) => `${moodInfo(s.mood).label} ${Math.round(s.share * 100)}%`);
   return `${head}: ${parts.join(', ')}`;
 }
+
+/** Text for sharing today's focus (approved design "Share your focus"), e.g. "Today's focus on MoodTunes: 75 min, 12 sessions in total". */
+export function buildFocusSummaryMessage(todayMinutes: number, totalSessions: number): string {
+  const sessions = `${totalSessions} ${totalSessions === 1 ? 'session' : 'sessions'} in total`;
+  return `Today's focus on MoodTunes: ${todayMinutes} min, ${sessions}`;
+}
