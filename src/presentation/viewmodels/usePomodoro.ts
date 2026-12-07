@@ -21,6 +21,7 @@ export function usePomodoro() {
   const stats = usePomodoroStats();
   const [fetchRecs, recsState] = useLazyRecommendationsQuery();
   const [now, setNow] = useState(() => Date.now());
+  const nowPlaying = useAppSelector((s) => s.player.queue[s.player.index] ?? null);
 
   useEffect(() => {
     if (state.endsAtMs === null) return;
@@ -94,6 +95,10 @@ export function usePomodoro() {
     mood: state.mood,
     isPaused: state.phase !== 'idle' && state.pausedRemainingSec !== null,
     timeText: formatTimer(activeSec),
+    phaseMin: state.phase === 'break' ? state.breakMin : state.focusMin,
+    progress:
+      state.phase === 'idle' ? 0 : 1 - activeSec / ((state.phase === 'break' ? state.breakMin : state.focusMin) * 60),
+    nowPlaying,
     startingMusic: recsState.isFetching,
     todayFocusMinutes: stats.todayFocusMinutes,
     totalSessions: stats.totalSessions,
