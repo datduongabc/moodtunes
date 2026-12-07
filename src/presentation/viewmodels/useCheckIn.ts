@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { greetingFor } from '@/core/time';
 import { moodInfo } from '@/domain/moods';
 import { demoteRecentlyPlayed } from '@/domain/recommendations';
-import type { ListeningContext, Mood } from '@/domain/types';
+import type { Mood } from '@/domain/types';
 import { api, useCheckInMutation, useProfileQuery } from '@/data/remote/api';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { moodActions } from '@/store/moodSlice';
@@ -14,21 +14,20 @@ import { uiActions } from '@/store/uiSlice';
 export function useCheckIn() {
   const dispatch = useAppDispatch();
   const lastMood = useAppSelector((s) => s.mood.current);
-  const lastContext = useAppSelector((s) => s.mood.context);
   const userId = useAppSelector((s) => s.session.userId);
   const playedAt = useAppSelector((s) => s.player.playedAt);
   const { data: profile } = useProfileQuery(userId ?? '', { skip: !userId });
   const [mood, setMood] = useState<Mood | null>(lastMood); // AC-05.1.4
-  const [context, setContext] = useState<ListeningContext | null>(lastContext);
   const [busy, setBusy] = useState(false);
   const [recordCheckIn] = useCheckInMutation();
 
   const play = async () => {
     if (!mood) return;
     setBusy(true);
-    dispatch(moodActions.checkedIn({ mood, context }));
-    void recordCheckIn({ mood, context }); // not awaited (SD-01 step 3)
-    const res = await dispatch(api.endpoints.recommendations.initiate({ mood, context }));
+    // the design has no context choice (CHANGELOG-spec entry 17), so the check-in sends none
+    dispatch(moodActions.checkedIn({ mood, context: null }));
+    void recordCheckIn({ mood, context: null }); // not awaited (SD-01 step 3)
+    const res = await dispatch(api.endpoints.recommendations.initiate({ mood, context: null }));
     setBusy(false);
     const items = res.data ? demoteRecentlyPlayed(res.data.items, playedAt, Date.now()) : [];
     if (items.length > 0)
@@ -50,8 +49,6 @@ export function useCheckIn() {
     greeting: `${greetingFor(new Date().getHours())}${profile ? `, ${profile.displayName}` : ''}`,
     mood,
     setMood,
-    context,
-    setContext: (c: ListeningContext) => setContext(context === c ? null : c),
     busy,
     play,
     skip,

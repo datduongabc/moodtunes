@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip } from 'react-native-paper';
-import { CONTEXTS, MOODS, moodInfo } from '@/domain/moods';
+import { Button } from 'react-native-paper';
+import { MOODS, moodInfo } from '@/domain/moods';
 import { MoodCard } from '@/presentation/components/MoodChip';
 import { PillButton } from '@/presentation/components/PillButton';
 import { Screen } from '@/presentation/components/Screen';
@@ -46,25 +46,6 @@ export default function CheckIn() {
             </View>
           ))}
         </View>
-        <View style={styles.group}>
-          <Txt variant="titleSmall" muted>
-            What are you doing? (optional)
-          </Txt>
-          <View style={styles.chips}>
-            {CONTEXTS.map((c) => (
-              <Chip
-                key={c.code}
-                icon={c.icon}
-                selected={vm.context === c.code}
-                showSelectedOverlay
-                onPress={() => vm.setContext(c.code)}
-                disabled={vm.busy}
-              >
-                {c.label}
-              </Chip>
-            ))}
-          </View>
-        </View>
       </ScrollView>
       <View style={styles.bottom}>
         <PillButton
@@ -94,6 +75,5 @@ const styles = StyleSheet.create({
   pair: { gap: space.text },
   group: { gap: space.grid },
   row: { flexDirection: 'row', gap: space.grid },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
   bottom: { padding: space.margin, gap: space.tight },
 });
