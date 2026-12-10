@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { minutesLabel } from '@/core/time';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Button, Dialog, List, Portal, SegmentedButtons, TextInput } from 'react-native-paper';
 import {
@@ -54,6 +55,7 @@ export default function Profile() {
   const uid = useAppSelector((s) => s.session.userId)!;
   const email = useAppSelector((s) => s.session.email);
   const { data: profile } = useProfileQuery(uid);
+  const goal = useAppSelector((s) => s.battery.goalMin);
   const stats = usePomodoroStats();
   const { data: tagCount } = useTagCountQuery(); // all time; the diary holds 90 days
   const [update] = useUpdateProfileMutation();
@@ -136,6 +138,13 @@ export default function Profile() {
               left={(p) => <List.Icon {...p} icon="account-outline" />}
               right={(p) => <List.Icon {...p} icon="chevron-right" />}
               onPress={() => setEditing(name)}
+            />
+            <List.Item
+              title="Daily listening goal"
+              description={minutesLabel(goal)}
+              left={(p) => <List.Icon {...p} icon="battery-heart-variant" />}
+              right={(p) => <List.Icon {...p} icon="chevron-right" />}
+              onPress={() => router.push('/battery')}
             />
             <List.Item
               title="About MoodTunes"
