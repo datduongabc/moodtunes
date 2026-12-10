@@ -47,7 +47,7 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 | TC-03 | AC-01.1.1 | SCR-03 | Enter valid new email + password `≥ 8` chars and tap `Create account`. | Account created; navigates to Mood Check-in (`SCR-04`) within 3s. | Pending |
 | TC-04 | AC-01.1.2 | SCR-03 | Sign up with an already registered email. | Error message *"An account with this email already exists"* is shown. | Pending |
 | TC-05 | AC-01.2.1 | SCR-02 | Sign in, close the app completely, and reopen it. | Sign-in screen is skipped; user stays authenticated. | Pending |
-| TC-06 | AC-01.3.1 | SCR-16 | Change display name (1–30 chars) or daily goal; restart app. | Saved immediately without a Save button; persists after restart. | Pending |
+| TC-06 | AC-01.3.1 | SCR-16 | In Profile › Account, change the display name (1–30 chars); restart app. (The daily goal was removed with FR-08, CHANGELOG-spec entry 12.) | Saved immediately without a Save button; persists after restart. | Pending |
 | TC-07 | AC-01.2.2 | SCR-16 | Tap `Sign out` in Profile. | Tokens, cached personal data, and pending outbox cleared; returns to Sign-in. | Pending |
 | TC-08 | AC-01.3.2 | SCR-16 | Tap `Delete account`, type `DELETE`, and confirm. | Account and all user data deleted on server; user is signed out. | Pending |
 
