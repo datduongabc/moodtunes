@@ -42,7 +42,7 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-01 | AC-19.1.1 | SCR-01 | Launch app for the first time. | 3 onboarding pages (check-in, charts, Focus) appear with Skip button. | Pending |
+| TC-01 | AC-19.1.1 | SCR-01 | Launch app for the first time. | 3 onboarding pages (check-in, charts, listening battery) appear with Skip button. | Pending |
 | TC-02 | AC-01.1.3 | SCR-03 | Enter invalid email or password `< 8` chars and blur field. | Error message appears below field; `Create account` button stays disabled. | Pending |
 | TC-03 | AC-01.1.1 | SCR-03 | Enter valid new email + password `≥ 8` chars and tap `Create account`. | Account created; navigates to Mood Check-in (`SCR-04`) within 3s. | Pending |
 | TC-04 | AC-01.1.2 | SCR-03 | Sign up with an already registered email. | Error message *"An account with this email already exists"* is shown. | Pending |
@@ -86,8 +86,8 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays the 8 moods as cards (no context choice, CHANGELOG-spec entry 17). | Pending |
-| TC-26 | AC-05.1.2 | SCR-04 | Select a mood and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
+| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays the 8 moods as cards and the 4 optional contexts (Studying, Working, Commuting, Working out); the last mood and context are preselected (AC-05.1.4). | Pending |
+| TC-26 | AC-05.1.2 | SCR-04 | Select a mood (+ optional context) and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
 | TC-27 | AC-05.1.3 | SCR-04 | Tap `Skip` or `Skip for now` on Check-in. | Navigates to Home (`SCR-05`) without starting playback. | Pending |
 | TC-28 | AC-05.1.5 | SCR-04 | Return to app from background while music is playing. | Check-in screen is NOT shown; player stays active. | Pending |
 | TC-29 | AC-06.1.1 | SCR-05 | Select a mood and view `Picked for <Mood>` on Home. | Up to 20 songs ordered by recommendation score; sample note shown if `isSample=true`. | Pending |
@@ -100,9 +100,13 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 | TC-31 | AC-07.1.2 | SCR-11 | Tap a mood filter chip at the top of Diary. | Only entries matching that mood are shown. | Pending |
 | TC-32 | AC-07.1.4 | SCR-11 | Open Diary with an account that has 0 tags. | Empty state *"Your diary is empty"* with `Browse songs` button. | Pending |
 
-### FR-08: Listening Battery (removed)
+### FR-08: Listening Battery
 
-FR-08 was removed during Assignment 02 (CHANGELOG-spec entry 12). TC-33 to TC-35 are withdrawn and their numbers are not reused.
+| TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-33 | AC-08.1.1 | SCR-05/12 | Play music for 1–2 minutes, then pause. | Listened time increases only while playing, not when paused/buffering. | Pending |
+| TC-34 | AC-08.1.2 | SCR-12 | Open Profile › Account › `Daily listening goal` and move the slider. | Accepts 30 min to 8 hr in 15-min steps; saves immediately. | Pending |
+| TC-35 | AC-08.1.3 | SCR-05/12 | Reach ≤ 20% and 0% remaining battery. | Banner shown once per threshold on Home; playback continues uninterrupted. | Pending |
 
 ### FR-09: Weekly Mood Charts
 
