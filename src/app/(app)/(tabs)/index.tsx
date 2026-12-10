@@ -2,8 +2,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MOODS, moodInfo } from '@/domain/moods';
-import { BatteryBanner } from '@/presentation/components/BatteryBanner';
-import { BatteryCard } from '@/presentation/components/BatteryCard';
 import { MoodIcon } from '@/presentation/components/MoodChip';
 import { MoodPicksRow } from '@/presentation/components/MoodPicksRow';
 import { PillButton } from '@/presentation/components/PillButton';
@@ -81,10 +79,6 @@ export default function Home() {
             Start now
           </PillButton>
         </View>
-
-        {/* Listening battery (FR-08) */}
-        <BatteryBanner />
-        <BatteryCard />
 
         {/* Your week */}
         <View style={styles.section}>
