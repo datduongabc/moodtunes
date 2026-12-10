@@ -21,7 +21,6 @@ export default function AppLayout() {
       <Stack.Screen name="check-in" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
       <Stack.Screen name="now-playing" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="queue" />
-      <Stack.Screen name="battery" />
       <Stack.Screen name="share-card" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen
         name="tag-sheet"
