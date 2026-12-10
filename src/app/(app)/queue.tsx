@@ -44,7 +44,7 @@ export default function Queue() {
           title="Your queue is empty"
           body="Play a song from a list and the songs after it will appear here."
           action="Browse songs"
-          onAction={() => router.replace('/library')}
+          onAction={() => router.replace('/search')}
         />
       ) : (
         <FlatList

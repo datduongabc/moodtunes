@@ -1,30 +1,19 @@
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, SectionList, StyleSheet, View } from 'react-native';
-import { Appbar, Chip } from 'react-native-paper';
+import { Chip } from 'react-native-paper';
 import { hhmm } from '@/core/time';
 import { MOODS } from '@/domain/moods';
-import { MoodChip } from '@/presentation/components/MoodChip';
-import { Screen } from '@/presentation/components/Screen';
-import { Cover, SkeletonRow } from '@/presentation/components/SongRow';
-import { StatePanel } from '@/presentation/components/StatePanel';
-import { Txt } from '@/presentation/components/Txt';
-import { color, MINI_PLAYER_SPACE, space } from '@/presentation/theme/tokens';
-import { useDiary } from '@/presentation/viewmodels/useDiary';
+import { MoodChip } from './MoodChip';
+import { Cover, SkeletonRow } from './SongRow';
+import { StatePanel } from './StatePanel';
+import { Txt } from './Txt';
+import { color, MINI_PLAYER_SPACE, space } from '../theme/tokens';
+import type { useDiary } from '../viewmodels/useDiary';
 
-/** SCR-11 Mood diary. */
-export default function Diary() {
-  const vm = useDiary();
+/** The music diary (FR-07, formerly SCR-11), shown in Profile. The view model is owned by Profile. */
+export function DiaryPanel({ vm }: { vm: ReturnType<typeof useDiary> }) {
   return (
-    <Screen offlineText={vm.offlineText}>
-      <Appbar.Header style={styles.bar}>
-        <Appbar.Content title="Mood diary" />
-        <Appbar.Action
-          icon="chart-donut"
-          onPress={() => router.push('/stats')}
-          accessibilityLabel="Mood statistics"
-          testID="open-stats"
-        />
-      </Appbar.Header>
+    <View style={styles.flex}>
       {vm.state !== 'empty' ? (
         <ScrollView
           horizontal
@@ -92,7 +81,7 @@ export default function Diary() {
           title="Your diary is empty"
           body="Tag a song to record how it made you feel. Each tag is saved with the date and your note."
           action="Browse songs"
-          onAction={() => router.push('/library')}
+          onAction={() => router.push('/search')}
           testID="diary-empty"
         />
       ) : null}
@@ -105,12 +94,12 @@ export default function Diary() {
           onAction={vm.refresh}
         />
       ) : null}
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: color.background },
+  flex: { flex: 1 },
   filtersWrap: { flexGrow: 0 },
   filters: { gap: space.tight, paddingHorizontal: space.margin, paddingBottom: space.tight, alignItems: 'center' },
   day: {

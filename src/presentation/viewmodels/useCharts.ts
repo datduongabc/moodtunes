@@ -36,6 +36,8 @@ export function useCharts() {
     label: moodInfo(mood).label,
     state,
     entries,
+    // votes of the first song, to draw each row's vote bar against it
+    maxVotes: entries.reduce((m, e) => Math.max(m, e.votes), 0),
     isSample: q.data?.isSample ?? false,
     updatedText: q.data?.computedAt ? `Updated ${hhmm(q.data.computedAt)}` : null,
     offlineText: q.data?.fromCache ? `You're offline. Showing the chart from ${hhmm(q.data.updatedAt)}` : null,

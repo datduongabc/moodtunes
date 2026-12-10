@@ -13,20 +13,19 @@ Executed on branch `feat/focus-sharing-should-haves` on 2026-11-15:
 | TypeScript | `npm run typecheck` (`tsc --noEmit`) | Entire `src/` codebase | **Pass** (0 errors) |
 | ESLint | `npx eslint .` | `src/` and `scripts/` | **Pass** (0 errors) |
 | Prettier | `npm run format:check` | `src/`, `scripts/`, `supabase/functions/` | **Pass** |
-| Unit Tests | `npm run test:coverage` (`jest --coverage`) | `src/domain/` and the Edge Function validators in `supabase/functions/api/__tests__/` (11 suites, 49 tests) | **Pass** (49/49 passed) |
+| Unit Tests | `npm run test:coverage` (`jest --coverage`) | `src/domain/` and the Edge Function validators in `supabase/functions/api/__tests__/` (11 suites, 50 tests) | **Pass** (50/50 passed) |
 
 ### Domain Layer Coverage (`npm run test:coverage`)
 
 | File | % Stmts | % Branch | % Funcs | % Lines | Covered Behaviour |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `domain/battery.ts` | 97.36 | 95.65 | 100 | 100 | Listening goal bounds (`30–480` min), level thresholds (`20%`, `0%`), midnight reset |
 | `domain/charts.ts` | 100 | 100 | 100 | 100 | Rank movement: up, down, unchanged and New (`AC-13.1.1`) |
 | `domain/checkin.ts` | 100 | 100 | 100 | 100 | 30-minute background threshold, playback suppression, time-of-day greeting |
 | `domain/diary.ts` | 100 | 100 | 100 | 100 | Day grouping, mood filtering, reverse-chronological sort |
 | `domain/pomodoro.ts` | 100 | 100 | 100 | 100 | Duration clamping (`5–120`, `1–30`), `MM:SS` formatting, timestamp countdown, phase transitions, late deadline detection, local day boundaries, statistics with queued sessions, idempotency key format |
-| `domain/share.ts` | 100 | 100 | 100 | 100 | Song share message formatting (title, artist, moods), Jamendo track page link with fallback |
+| `domain/share.ts` | 100 | 100 | 100 | 100 | Song share message formatting (title, artist, moods), Jamendo track page link with fallback, mood summary text (FR-26) |
 | `domain/outbox.ts` | 100 | 100 | 100 | 100 | Coalescing repeated offline toggles on the same `(songId, mood)` |
-| `domain/stats.ts` | 100 | 83.33 | 100 | 100 | Monday week start, month start, mood shares sorted by count (`AC-14.1.1`) |
+| `domain/stats.ts` | 100 | 83.33 | 100 | 100 | Monday week start, month start, mood shares sorted by count (`AC-14.1.1`), most tagged mood per day of the week (Home) |
 | `domain/recommendations.ts` | 100 | 100 | 100 | 100 | Demoting songs played within the last 2 hours |
 | `domain/usecases/toggleTag.ts` | 100 | 95.23 | 100 | 100 | Optimistic toggle, online/offline outbox queuing |
 | **All files (`src/domain/`)** | **98.22** | **96** | **100** | **98.55** | Exceeds NFR-MAINT-01 (≥ 70% domain coverage) |
@@ -43,7 +42,7 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-01 | AC-19.1.1 | SCR-01 | Launch app for the first time. | 3 onboarding pages (check-in, charts, listening battery) appear with Skip button. | Pending |
+| TC-01 | AC-19.1.1 | SCR-01 | Launch app for the first time. | 3 onboarding pages (check-in, charts, Focus) appear with Skip button. | Pending |
 | TC-02 | AC-01.1.3 | SCR-03 | Enter invalid email or password `< 8` chars and blur field. | Error message appears below field; `Create account` button stays disabled. | Pending |
 | TC-03 | AC-01.1.1 | SCR-03 | Enter valid new email + password `≥ 8` chars and tap `Create account`. | Account created; navigates to Mood Check-in (`SCR-04`) within 3s. | Pending |
 | TC-04 | AC-01.1.2 | SCR-03 | Sign up with an already registered email. | Error message *"An account with this email already exists"* is shown. | Pending |
@@ -87,9 +86,9 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays 8 moods and 4 optional contexts. | Pending |
-| TC-26 | AC-05.1.2 | SCR-04 | Select a mood (+ optional context) and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
-| TC-27 | AC-05.1.3 | SCR-04 | Tap `Not now` on Check-in. | Navigates to Home (`SCR-05`) without starting playback. | Pending |
+| TC-25 | AC-05.1.1 | SCR-04 | Cold-start the app while signed in. | Mood Check-in displays the 8 moods as cards (no context choice, CHANGELOG-spec entry 17). | Pending |
+| TC-26 | AC-05.1.2 | SCR-04 | Select a mood and tap `Play ... mix`. | Recommendations load and first song starts within 5s on Wi-Fi. | Pending |
+| TC-27 | AC-05.1.3 | SCR-04 | Tap `Skip` or `Skip for now` on Check-in. | Navigates to Home (`SCR-05`) without starting playback. | Pending |
 | TC-28 | AC-05.1.5 | SCR-04 | Return to app from background while music is playing. | Check-in screen is NOT shown; player stays active. | Pending |
 | TC-29 | AC-06.1.1 | SCR-05 | Select a mood and view `Picked for <Mood>` on Home. | Up to 20 songs ordered by recommendation score; sample note shown if `isSample=true`. | Pending |
 
@@ -101,13 +100,9 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 | TC-31 | AC-07.1.2 | SCR-11 | Tap a mood filter chip at the top of Diary. | Only entries matching that mood are shown. | Pending |
 | TC-32 | AC-07.1.4 | SCR-11 | Open Diary with an account that has 0 tags. | Empty state *"Your diary is empty"* with `Browse songs` button. | Pending |
 
-### FR-08: Listening Battery
+### FR-08: Listening Battery (removed)
 
-| TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-33 | AC-08.1.1 | SCR-12 | Play music for 1–2 minutes, then pause. | Listened time increases only while playing, not when paused/buffering. | Pending |
-| TC-34 | AC-08.1.2 | SCR-12 | Move the daily goal slider in Listening Battery. | Accepts 30 min to 8 hr in 15-min steps; saves immediately. | Pending |
-| TC-35 | AC-08.1.3 | SCR-05/12 | Reach ≤ 20% and 0% remaining battery. | Banner shown once per threshold; playback continues uninterrupted. | Pending |
+FR-08 was removed during Assignment 02 (CHANGELOG-spec entry 12). TC-33 to TC-35 are withdrawn and their numbers are not reused.
 
 ### FR-09: Weekly Mood Charts
 
@@ -149,5 +144,21 @@ The Edge Function validators (`isUuid`, duration ranges, `parseTodayStart`, `par
 | TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | TC-51 | AC-13.1.1 | SCR-10 | Open a chart that has a previous snapshot. | Each row shows an up or down arrow with the number of places, a dash when unchanged, or `NEW`; TalkBack reads "Rank 3, Up 2". | Pending |
-| TC-52 | AC-14.1.1 | Diary, Mood statistics | Tag songs with several moods, open Diary and tap the statistics icon; switch between `This week` and `This month`. | Each mood shows its share of my tags for the period, largest first; with no tags the empty state is shown. | Pending |
-| TC-53 | AC-18.1.1 | SCR-06 | Open Library, select the `Focused` chip, then type a search term. | Only songs with community `Focused` tags are listed, also combined with the search term; tapping the chip again clears the filter. | Pending |
+| TC-52 | AC-14.1.1 | Profile › Overview | Tag songs with several moods, open Profile › Overview, card `Mood statistics`; switch between `This week` and `This month`. | Each mood shows its share of my tags for the period, largest first; with no tags the empty state is shown. | Pending |
+| TC-53 | AC-18.1.1 | SCR-06 | Open the Search tab, tap the `Focused` card, then type a search term. | Only songs with community `Focused` tags are listed, also combined with the search term; tapping the chip again clears the filter. | Pending |
+
+### Should-have: FR-25 Quick question, FR-26 Mood summary sharing
+
+| TC ID | AC ID | Screen | Test Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-54 | FR-25 | SCR-05 | Play two songs without tagging them, return to Home and tap a mood under *Which mood fits this song?* | The tag is saved at once (also offline, with the pending marker); a snackbar thanks the listener and the next untagged song is asked. | Pending |
+| TC-55 | FR-26 | Share screen | Tag songs this week, tap `Share my week` on Home or in Profile › Overview, write a note and tap `Share`. | The preview shows the mood of each day; the counter stops at 200 characters; the share sheet opens with the note and "My week on MoodTunes: <mood> <percent>%, …" naming at most three moods. | Pending |
+| TC-56 | FR-26 | Share screen | Tap `Share my focus` in Profile › Overview and tap `Share`. | The share sheet opens with "Today's focus on MoodTunes: <minutes> min, <n> sessions in total". | Pending |
+
+### Design additions (CHANGELOG-spec entry 18)
+
+| TC ID | Requirement | Screen | Test Steps | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-57 | FR-03 | SCR-07 | Start a chart with Play all, open Now Playing and tap Shuffle. | The current song keeps playing at the same position; Queue shows the other songs in a new order. | Pending |
+| TC-58 | FR-03 | SCR-07 | Tap Repeat three times. | The icon and text change to repeat queue, repeat this song ("Repeating this song"), then off; with repeat this song the song starts again when it ends. | Pending |
+| TC-59 | FR-12 | SCR-13 | Start a 5-minute focus, let it reach the break, then tap End session. | The running screen shows "Focus · Round 1", then "Break · Round 1" with "Next: Focus 5 min"; End session shows "Session complete" with 1 round and 5 min focused; Done returns to the setup. | Pending |

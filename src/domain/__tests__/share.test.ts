@@ -1,4 +1,4 @@
-import { buildSongSharePayload } from '../share';
+import { buildFocusSummaryMessage, buildMoodSummaryMessage, buildSongSharePayload } from '../share';
 import type { Song } from '../types';
 
 const song: Song = {
@@ -36,5 +36,28 @@ describe('buildSongSharePayload', () => {
     const payload = buildSongSharePayload({ ...song, jamendoId: null }, []);
     expect(payload.url).toBe('https://www.jamendo.com');
     expect(payload.message).not.toContain('.mp3');
+  });
+});
+
+describe('buildMoodSummaryMessage', () => {
+  it('names the three largest moods with rounded percentages', () => {
+    const msg = buildMoodSummaryMessage('week', [
+      { mood: 'relaxed', share: 0.45 },
+      { mood: 'happy', share: 0.3 },
+      { mood: 'focused', share: 0.2 },
+      { mood: 'sad', share: 0.05 },
+    ]);
+    expect(msg).toBe('My week on MoodTunes: Relaxed 45%, Happy 30%, Focused 20%');
+  });
+
+  it('says so when no mood is tagged', () => {
+    expect(buildMoodSummaryMessage('month', [])).toBe('My month on MoodTunes: no moods tagged yet');
+  });
+});
+
+describe('buildFocusSummaryMessage', () => {
+  it("gives today's minutes and the number of sessions", () => {
+    expect(buildFocusSummaryMessage(75, 12)).toBe("Today's focus on MoodTunes: 75 min, 12 sessions in total");
+    expect(buildFocusSummaryMessage(25, 1)).toBe("Today's focus on MoodTunes: 25 min, 1 session in total");
   });
 });

@@ -1,16 +1,17 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Appbar, Button } from 'react-native-paper';
+import { Appbar, Button, IconButton } from 'react-native-paper';
 import { rankMovement, type RankMovement } from '@/domain/charts';
-import { MOODS } from '@/domain/moods';
+import { MOODS, moodInfo } from '@/domain/moods';
 import { InfoNote } from '@/presentation/components/InfoNote';
-import { MoodChip } from '@/presentation/components/MoodChip';
+import { MoodIcon } from '@/presentation/components/MoodChip';
 import { Screen } from '@/presentation/components/Screen';
 import { SkeletonRow, SongRow } from '@/presentation/components/SongRow';
+import { SponsoredCard } from '@/presentation/components/SponsoredCard';
 import { StatePanel } from '@/presentation/components/StatePanel';
 import { Txt } from '@/presentation/components/Txt';
-import { color, MINI_PLAYER_SPACE, space } from '@/presentation/theme/tokens';
+import { color, MINI_PLAYER_SPACE, radius, space } from '@/presentation/theme/tokens';
 import { useCharts } from '@/presentation/viewmodels/useCharts';
 
 /** SCR-10 Mood charts. */
@@ -44,17 +45,35 @@ export default function Charts() {
   return (
     <Screen offlineText={vm.offlineText}>
       <Appbar.Header style={styles.bar}>
-        <Appbar.Content title="Mood charts" />
+        <Appbar.Content title="Chart" titleStyle={styles.title} />
       </Appbar.Header>
+      <Txt variant="bodyLarge" muted style={styles.subtitle}>
+        Top songs by mood
+      </Txt>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.selector}
         style={styles.selectorWrap}
       >
-        {MOODS.map((m) => (
-          <MoodChip key={m.code} mood={m.code} selected={vm.mood === m.code} onPress={() => vm.setMood(m.code)} />
-        ))}
+        {MOODS.map((m) => {
+          const selected = vm.mood === m.code;
+          return (
+            <Pressable
+              key={m.code}
+              onPress={() => vm.setMood(m.code)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              accessibilityLabel={m.label}
+              style={[styles.pill, { borderColor: m.color }, selected && { backgroundColor: m.color }]}
+            >
+              <MoodIcon mood={m.code} size={18} color={selected ? '#000000' : undefined} />
+              <Txt variant="labelLarge" style={selected ? styles.dark : null}>
+                {m.label}
+              </Txt>
+            </Pressable>
+          );
+        })}
       </ScrollView>
       {vm.state === 'success' ? (
         <FlashList
@@ -62,11 +81,20 @@ export default function Charts() {
           keyExtractor={(e) => `${e.rank}-${e.song.id}`}
           ListHeaderComponent={header}
           ListFooterComponent={
-            vm.updatedText ? (
-              <Txt variant="bodySmall" muted style={styles.updated}>
-                {vm.updatedText}
-              </Txt>
-            ) : null
+            <View style={styles.footer}>
+              {vm.entries.length > 3 ? (
+                <SponsoredCard
+                  song={vm.entries.at(-1)!.song}
+                  mood={vm.mood}
+                  onPress={() => void vm.playAll(vm.entries.length - 1)}
+                />
+              ) : null}
+              {vm.updatedText ? (
+                <Txt variant="bodySmall" muted style={styles.updated}>
+                  {vm.updatedText}
+                </Txt>
+              ) : null}
+            </View>
           }
           refreshControl={<RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} />}
           contentContainerStyle={{ paddingBottom: MINI_PLAYER_SPACE }}
@@ -77,17 +105,27 @@ export default function Charts() {
                 song={item.song}
                 onPress={() => void vm.playAll(index)}
                 subtitle={`${item.song.artistName} · ${item.votes} votes`}
+                meter={{ value: vm.maxVotes > 0 ? item.votes / vm.maxVotes : 0, color: moodInfo(vm.mood).color }}
                 leading={<RankCell rank={item.rank} movement={rankMovement(item.rank, item.previousRank)} />}
                 trailing={
-                  <Button
-                    compact
-                    mode={voted ? 'contained-tonal' : 'outlined'}
-                    icon={voted ? 'check' : undefined}
-                    onPress={() => void vm.vote(item.song.id, item.myVote)}
-                    accessibilityLabel={`${voted ? 'Voted' : 'Vote'} for ${item.song.title}`}
-                  >
-                    {voted ? 'Voted' : 'Vote'}
-                  </Button>
+                  <View style={styles.actions}>
+                    <Button
+                      compact
+                      mode={voted ? 'contained-tonal' : 'outlined'}
+                      icon={voted ? 'check' : undefined}
+                      onPress={() => void vm.vote(item.song.id, item.myVote)}
+                      accessibilityLabel={`${voted ? 'Voted' : 'Vote'} for ${item.song.title}`}
+                    >
+                      {voted ? 'Voted' : 'Vote'}
+                    </Button>
+                    <IconButton
+                      icon="play"
+                      size={24}
+                      iconColor={color.onSurface}
+                      onPress={() => void vm.playAll(index)}
+                      accessibilityLabel={`Play ${item.song.title}`}
+                    />
+                  </View>
                 }
               />
             );
@@ -156,6 +194,20 @@ function RankCell({ rank, movement }: { rank: number; movement: RankMovement }) 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bar: { backgroundColor: color.background },
+  title: { fontSize: 28, fontWeight: '700' },
+  subtitle: { paddingHorizontal: space.margin, marginTop: -space.tight, paddingBottom: space.grid },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.text,
+    height: 40,
+    paddingHorizontal: space.grid,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+  },
+  dark: { color: '#000000' },
+  actions: { flexDirection: 'row', alignItems: 'center' },
+  footer: { paddingHorizontal: space.margin, paddingTop: space.grid, gap: space.tight },
   selectorWrap: { flexGrow: 0 },
   selector: { gap: space.tight, paddingHorizontal: space.margin, paddingBottom: space.tight },
   head: { gap: space.grid, paddingHorizontal: space.margin, paddingVertical: space.tight },

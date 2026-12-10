@@ -1,4 +1,4 @@
-import { moodShares, startOfLocalMonth, startOfLocalWeek } from '../stats';
+import { moodShares, startOfLocalMonth, startOfLocalWeek, weekDayMoods } from '../stats';
 import type { Mood } from '../types';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).toISOString();
@@ -41,5 +41,40 @@ describe('moodShares (AC-14.1.1)', () => {
 
   it('returns an empty list when there are no tags in the period', () => {
     expect(moodShares([e('sad', at(2026, 11, 1))], since)).toEqual([]);
+  });
+});
+
+describe('weekDayMoods (Home "Your week")', () => {
+  // Thursday 10 December 2026, local time; the week starts on Monday 7 December
+  const now = new Date(2026, 11, 10, 15, 0).getTime();
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
+
+  it('returns seven days, Monday first, with the most tagged mood of each day', () => {
+    const days = weekDayMoods(
+      [
+        { mood: 'happy', createdAt: at(7, 9) },
+        { mood: 'sad', createdAt: at(7, 10) },
+        { mood: 'happy', createdAt: at(7, 11) },
+        { mood: 'focused', createdAt: at(9, 8) },
+      ],
+      now,
+    );
+    expect(days).toHaveLength(7);
+    expect(days.at(0)).toEqual({ day: 0, mood: 'happy' });
+    expect(days.at(1)).toEqual({ day: 1, mood: null });
+    expect(days.at(2)).toEqual({ day: 2, mood: 'focused' });
+  });
+
+  it('breaks a tie with the most recent tag and ignores other weeks', () => {
+    const days = weekDayMoods(
+      [
+        { mood: 'happy', createdAt: at(8, 9) },
+        { mood: 'relaxed', createdAt: at(8, 20) },
+        { mood: 'sad', createdAt: at(6, 12) }, // Sunday of the previous week
+      ],
+      now,
+    );
+    expect(days.at(1)?.mood).toBe('relaxed');
+    expect(days.every((d) => d.mood !== 'sad')).toBe(true);
   });
 });

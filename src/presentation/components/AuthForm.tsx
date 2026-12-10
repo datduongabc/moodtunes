@@ -2,13 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, TextInput } from 'react-native-paper';
 import { z } from 'zod';
-import { MoodArt } from './MoodArt';
+import { PillButton } from './PillButton';
 import { Screen } from './Screen';
 import { Txt } from './Txt';
-import { space } from '../theme/tokens';
+import { color, radius, space } from '../theme/tokens';
 
 const schema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
@@ -46,16 +47,23 @@ export function AuthForm({
       <KeyboardAvoidingView behavior="height" style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <View style={styles.logo}>
-              <MoodArt mood="focused" icon="headphones" size={48} />
-              <Txt variant="headlineSmall">MoodTunes</Txt>
+            <View style={styles.logo} accessible accessibilityRole="image" accessibilityLabel="MoodTunes">
+              <View style={styles.mark}>
+                <MaterialCommunityIcons name="music-note" size={28} color={color.onPrimaryContainer} />
+              </View>
+              <Txt variant="headlineSmall">
+                Mood
+                <Txt variant="headlineSmall" style={{ color: color.primary }}>
+                  Tunes
+                </Txt>
+              </Txt>
             </View>
             <View style={styles.pair}>
               <Txt variant="headlineMedium" accessibilityRole="header">
                 {signUp ? 'Create your account' : 'Welcome back'}
               </Txt>
               <Txt variant="bodyLarge" muted>
-                {signUp ? 'Sign up with your email and a password.' : 'Sign in to continue your mood diary.'}
+                {signUp ? 'Music that matches how you feel' : 'Sign in to continue your mood diary'}
               </Txt>
             </View>
           </View>
@@ -76,6 +84,8 @@ export function AuthForm({
                     autoComplete="email"
                     keyboardType="email-address"
                     textContentType="emailAddress"
+                    left={<TextInput.Icon icon="email-outline" />}
+                    outlineStyle={styles.input}
                     error={!!errors.email}
                     testID="email"
                   />
@@ -98,6 +108,8 @@ export function AuthForm({
                     onBlur={field.onBlur}
                     secureTextEntry={hidden}
                     autoComplete={signUp ? 'new-password' : 'current-password'}
+                    left={<TextInput.Icon icon="lock-outline" />}
+                    outlineStyle={styles.input}
                     error={!!errors.password}
                     testID="password"
                     right={
@@ -117,15 +129,14 @@ export function AuthForm({
           </View>
 
           <View style={styles.actions}>
-            <Button
-              mode="contained"
+            <PillButton
               onPress={() => void submit()}
               loading={busy}
               disabled={busy || (signUp && !isValid)}
               testID="submit"
             >
               {signUp ? 'Create account' : 'Sign in'}
-            </Button>
+            </PillButton>
             <View style={styles.switch}>
               <Txt muted>{signUp ? 'Already have an account?' : 'New to MoodTunes?'}</Txt>
               <Button onPress={() => router.replace(signUp ? '/sign-in' : '/sign-up')}>
@@ -144,6 +155,15 @@ const styles = StyleSheet.create({
   content: { padding: space.margin, paddingTop: space.top, gap: space.area },
   brand: { gap: space.group },
   logo: { flexDirection: 'row', alignItems: 'center', gap: space.grid },
+  mark: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.medium,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.primaryContainer,
+  },
+  input: { borderRadius: radius.medium },
   pair: { gap: space.text },
   form: { gap: space.text },
   actions: { gap: space.tight },

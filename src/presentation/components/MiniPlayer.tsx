@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   pad: { marginRight: -space.tight },
   track: { height: 2, backgroundColor: color.outlineVariant },
-  fill: { height: 2, backgroundColor: color.primary },
+  fill: { height: 2, backgroundColor: color.onSurface },
 });

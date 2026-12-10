@@ -183,12 +183,17 @@ export const api = createApi({
     }),
 
     // community moods of a song (aggregates only), for Song info
-    songMoods: b.query<{ mood: Mood; percent: number }[], number>({
+    songMoods: b.query<{ mood: Mood; percent: number; listeners: number }[], number>({
       query: (songId) => ({
-        url: `${restBaseUrl()}/song_mood_stats?song_id=eq.${songId}&select=mood_code,ratio&order=tag_count.desc&limit=3`,
+        url: `${restBaseUrl()}/song_mood_stats?song_id=eq.${songId}&select=mood_code,ratio,tag_count&order=tag_count.desc&limit=3`,
       }),
-      transformResponse: (rows: { mood_code: Mood; ratio: number }[]) =>
-        rows.map((r) => ({ mood: r.mood_code, percent: Math.round(Number(r.ratio) * 100) })),
+      // one tag per listener, song and mood (ENT-04), so tag_count is the number of listeners
+      transformResponse: (rows: { mood_code: Mood; ratio: number; tag_count: number }[]) =>
+        rows.map((r) => ({
+          mood: r.mood_code,
+          percent: Math.round(Number(r.ratio) * 100),
+          listeners: Number(r.tag_count),
+        })),
     }),
 
     // API-14 check-in (POST, never retried automatically)

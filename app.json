@@ -11,7 +11,7 @@
       "package": "vn.edu.hcmut.moodtunes",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0F0F14",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F0F14",
+          "backgroundColor": "#000000",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -78,7 +78,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0F0F14",
+    "backgroundColor": "#000000",
     "platforms": [
       "android"
     ]
