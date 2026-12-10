@@ -25,9 +25,9 @@ const PAGES: { title: string; body: string; icon: string; mood: Mood }[] = [
     mood: 'happy',
   },
   {
-    title: 'Focus with music',
-    body: 'Run a Pomodoro session. The music pauses by itself when the break starts.',
-    icon: 'timer-outline',
+    title: 'Listen at a healthy pace',
+    body: 'Set a daily goal. The listening battery shows how much time is left.',
+    icon: 'battery-70',
     mood: 'relaxed',
   },
 ];
