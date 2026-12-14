@@ -72,3 +72,10 @@ export async function hasPending(songId: number, mood: Mood): Promise<boolean> {
   );
   return row !== null;
 }
+
+/** Number of tag changes not yet sent to the server (sign-out confirmation, AC-01.2.2). */
+export async function countPending(): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM outbox');
+  return row?.n ?? 0;
+}

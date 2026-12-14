@@ -11,13 +11,15 @@ import {
 } from '@/data/remote/api';
 import { DiaryPanel } from '@/presentation/components/DiaryPanel';
 import { ProfileOverview } from '@/presentation/components/ProfileOverview';
+import { countPending } from '@/data/local/outboxDao';
+import { unsyncedWarning } from '@/domain/signOut';
 import { MOOD_CODES } from '@/domain/types';
 import { Screen } from '@/presentation/components/Screen';
 import { Txt } from '@/presentation/components/Txt';
 import { color, MINI_PLAYER_SPACE, radius, space, tint } from '@/presentation/theme/tokens';
 import { useDiary } from '@/presentation/viewmodels/useDiary';
 import { usePomodoroStats } from '@/presentation/viewmodels/usePomodoroStats';
-import { useAppDispatch, useAppSelector } from '@/store';
+import { store, useAppDispatch, useAppSelector } from '@/store';
 import { signOut } from '@/store/services';
 import { uiActions } from '@/store/uiSlice';
 
@@ -60,6 +62,7 @@ export default function Profile() {
   const [deleteAccount, del] = useDeleteAccountMutation();
   const [editing, setEditing] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [signOutWarning, setSignOutWarning] = useState<string | null>(null);
   const name = profile?.displayName ?? '';
   const nameValid = editing !== null && editing.trim().length >= 1 && editing.trim().length <= 30;
 
@@ -67,6 +70,13 @@ export default function Profile() {
     if (!nameValid || editing === null) return;
     void update({ uid, displayName: editing.trim() }); // AC-01.3.1: saved at once
     setEditing(null);
+  };
+
+  // AC-01.2.2: signing out deletes unsynced changes, so ask first when there are any
+  const requestSignOut = async () => {
+    const warning = unsyncedWarning(await countPending(), store.getState().pomodoro.pending.length);
+    if (warning) setSignOutWarning(warning);
+    else await signOut();
   };
 
   const doDelete = async () => {
@@ -146,7 +156,7 @@ export default function Profile() {
               title="Sign out"
               description={email ?? undefined}
               left={(p) => <List.Icon {...p} icon="logout" />}
-              onPress={() => void signOut()}
+              onPress={() => void requestSignOut()}
               testID="sign-out"
             />
             <List.Item
@@ -178,6 +188,26 @@ export default function Profile() {
             <Button onPress={() => setEditing(null)}>Cancel</Button>
             <Button onPress={saveName} disabled={!nameValid}>
               Save
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+        <Dialog visible={signOutWarning !== null} onDismiss={() => setSignOutWarning(null)}>
+          <Dialog.Icon icon="cloud-off-outline" />
+          <Dialog.Title style={styles.center}>Sign out?</Dialog.Title>
+          <Dialog.Content>
+            <Txt testID="sign-out-warning">{signOutWarning}</Txt>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setSignOutWarning(null)}>Cancel</Button>
+            <Button
+              textColor={color.error}
+              onPress={() => {
+                setSignOutWarning(null);
+                void signOut();
+              }}
+              testID="sign-out-confirm"
+            >
+              Sign out
             </Button>
           </Dialog.Actions>
         </Dialog>
